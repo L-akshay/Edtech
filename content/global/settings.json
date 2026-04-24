@@ -1,0 +1,25 @@
+{
+  "navigation": [
+    { "label": "Courses", "href": "/courses" },
+    { "label": "How It Works", "href": "/#howitworks" },
+    { "label": "Pricing", "href": "/#pricing" },
+  ],
+  "footer": {
+    "social": [
+      { "platform": "Instagram", "url": "#", "icon": "insta" },
+      { "platform": "X", "url": "#", "icon": "x" },
+      { "platform": "LinkedIn", "url": "#", "icon": "linkedin" },
+      { "platform": "YouTube", "url": "#", "icon": "youtube" }
+    ],
+    "copyright": "2026 Learn Quran Online. All rights reserved.",
+    "menu": [
+      { "label": "Privacy Policy", "href": "/privacy" },
+      { "label": "Terms of Use", "href": "/terms" }
+    ]
+  },
+  "seo": {
+    "metaTitle": "Learn Quran Online - Learn Quran from Expert Tutors",
+    "metaDescription": "Learn Quran online with certified tutors. Tajweed, Quran reading, and memorization courses for all ages. Start your free trial today.",
+    "favicon": ""
+  }
+}

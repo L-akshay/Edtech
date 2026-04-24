@@ -1,0 +1,55 @@
+{
+  "heading": "Simple Plans for Every Learner",
+  "subheading": "No hidden fees. Cancel anytime.",
+  "monthlyLabel": "Monthly",
+  "yearlyLabel": "Yearly",
+  "plans": [
+    {
+      "name": "Starter",
+      "price": "$29",
+      "period": "/month",
+      "badge": "",
+      "features": [
+        "4 live sessions per month",
+        "One-on-one with certified tutor",
+        "Quran reading & basic Tajweed",
+        "Progress reports",
+        "Free trial session included"
+      ],
+      "ctaText": "Start Free Trial",
+      "ctaLink": "#contact-cta"
+    },
+    {
+      "name": "Growth",
+      "price": "$49",
+      "period": "/month",
+      "badge": "Most Popular",
+      "features": [
+        "8 live sessions per month",
+        "One-on-one with certified tutor",
+        "Full Tajweed curriculum",
+        "Quran memorization support",
+        "Detailed progress reports",
+        "WhatsApp tutor access"
+      ],
+      "ctaText": "Start Free Trial",
+      "ctaLink": "#contact-cta"
+    },
+    {
+      "name": "Intensive",
+      "price": "$89",
+      "period": "/month",
+      "badge": "",
+      "features": [
+        "Unlimited sessions",
+        "Dedicated personal tutor",
+        "Full Hifz program",
+        "Islamic studies add-on",
+        "Family plan (up to 3 students)",
+        "Priority scheduling"
+      ],
+      "ctaText": "Contact Us",
+      "ctaLink": "#contact-cta"
+    }
+  ]
+}

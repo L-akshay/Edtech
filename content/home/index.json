@@ -1,0 +1,24 @@
+{
+  "hero": {
+    "headline": "Learn Quran from the\nComfort of Your Home",
+    "subheadline": "Connect with certified Quran tutors for live, one-on-one sessions. Tajweed, reading, and memorization — for every age and level.",
+    "ctas": [
+      { "text": "Start Free Trial", "link": "#pricing" },
+      { "text": "Explore Courses", "link": "#courses" }
+    ]
+  },
+  "socialProof": {
+    "heading": "Trusted by students in 40+ countries",
+    "subtext": "From complete beginners to those perfecting their Tajweed, thousands of students worldwide have transformed their Quranic journey with our certified tutors.",
+    "logos": []
+  },
+  "features": {
+    "sectionHeading": "Everything You Need to Learn Quran Properly",
+    "cards": [
+      { "title": "Certified Tutors", "description": "All our teachers hold Ijazah certification and have years of experience teaching students of all ages online." },
+      { "title": "Flexible Scheduling", "description": "Book sessions that fit your lifestyle. Morning, evening, or weekend — we work around your schedule." },
+      { "title": "Tajweed Mastery", "description": "Learn the rules of Tajweed step by step with personalized feedback and structured progression." },
+      { "title": "Progress Tracking", "description": "Stay motivated with detailed progress reports and milestone tracking for every student." }
+    ]
+  }
+}
