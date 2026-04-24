@@ -142,41 +142,6 @@ function StepImage({
   );
 }
 
-// Minimal Islamic geometric SVG used as placeholder until you add real images
-function IslamicPattern() {
-  return (
-    <svg
-      width="180"
-      height="135"
-      viewBox="0 0 180 135"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      opacity={0.18}
-    >
-      {/* Simple 8-point star grid */}
-      {[30, 90, 150].map((cx) =>
-        [30, 90].map((cy) => (
-          <g key={`${cx}-${cy}`} transform={`translate(${cx},${cy})`}>
-            <polygon
-              points="0,-18 4.7,-4.7 18,0 4.7,4.7 0,18 -4.7,4.7 -18,0 -4.7,-4.7"
-              stroke="#000"
-              strokeWidth="1"
-              fill="none"
-            />
-            <polygon
-              points="0,-12 12,-12 12,12 -12,12 -12,-12"
-              stroke="#000"
-              strokeWidth="0.6"
-              fill="none"
-              transform="rotate(45)"
-            />
-          </g>
-        ))
-      )}
-    </svg>
-  );
-}
-
 // ── Step row (desktop alternating layout) ─────────────────────────────────────
 function StepRow({
   step,
