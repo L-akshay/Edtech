@@ -1,5 +1,5 @@
 "use client";
-
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 const students = [
@@ -63,8 +63,8 @@ export default function WhoStudiesWithUs() {
 
         {/* === LEFT IMAGE COLUMN === */}
         <div className="hidden xl:flex flex-col gap-10 flex-shrink-0 w-58 pt-24">
-          <img src="/cartoon-3.png" alt="" className="rounded-md my-10"/>
-          <img src="/cartoon-4.png" alt="" className="rounded-md my-10"/>
+          <Image src="/cartoon-3.png" alt="" width={232} height={200} className="rounded-md my-10"/>
+          <Image src="/cartoon-4.png" alt="" width={232} height={200} className="rounded-md my-10"/>
         </div>
 
         {/* === MAIN CONTENT === */}
@@ -142,8 +142,8 @@ export default function WhoStudiesWithUs() {
 
         {/* === RIGHT IMAGE COLUMN === */}
         <div className="hidden xl:flex flex-col gap-10 flex-shrink-0 w-58 pt-24">
-          <img src="/cartoon-1.png" alt="" className="rounded-md my-10"/>
-          <img src="/cartoon-2.png" alt="" className="rounded-md my-10"/>
+          <Image src="/cartoon-1.png" alt="" width={232} height={200} className="rounded-md my-10"/>
+          <Image src="/cartoon-2.png" alt="" width={232} height={200} className="rounded-md my-10"/>
         </div>
 
       </div>

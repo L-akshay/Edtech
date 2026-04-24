@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 
 function FinalCTASection() {
   const [name, setName] = useState("");
@@ -29,10 +30,12 @@ function FinalCTASection() {
               Get in Touch
             </p>
             <div className="flex">
-            <img
+            <Image
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-70 brightness-0 invert opacity-90"
+              width={800}
+              height={90}
             />
           </div>
             <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-white leading-tight mb-6">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { Testimonial } from "@/lib/testimonials";
+import Image from "next/image";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,7 +55,7 @@ function TestimonialSlider({ items }: { items: SliderItem[] }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const boxesRef = useRef<HTMLDivElement[]>([]);
   const rotations = useRef<number[]>([]);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(1);
   const isTweening = useRef(false);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ function TestimonialSlider({ items }: { items: SliderItem[] }) {
     });
 
     boxesRef.current.forEach((el, i) => {
-      const rot = i * -ANGLE;
+      const rot = (i-1) * -ANGLE;
       rotations.current[i] = rot;
       const distance = Math.abs(i - active);
 
@@ -111,7 +112,7 @@ function TestimonialSlider({ items }: { items: SliderItem[] }) {
   };
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto">
+    <div className="relative w-full max-w-6xl mx-auto">
       {/* 3-D stage */}
       <div
         ref={stageRef}
@@ -220,10 +221,12 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
       <div className="max-w-[1100px] mx-auto">
         {/* Calligraphy image */}
         <div className="flex items-center justify-center">
-          <img
+          <Image
             src="/alhamdulillah.png"
             alt="Alhamdulillah"
             className="w-24 sm:w-40"
+            width={800}
+            height={90}
           />
         </div>
 

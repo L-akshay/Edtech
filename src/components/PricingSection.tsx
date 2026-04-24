@@ -1,4 +1,5 @@
 import type { PricingPageContent } from "@/lib/pricing";
+import Link from "next/link";
 
 const CheckIcon = () => (
   <svg
@@ -94,7 +95,7 @@ function PricingSection({ content }: { content?: PricingPageContent | null }) {
                   ))}
                 </ul>
 
-                <a
+                <Link
                   href={plan.ctaLink ?? "#"}
                   className={`text-center text-sm font-semibold rounded-full py-3 px-6 transition-all ${
                     isPopular
@@ -103,7 +104,7 @@ function PricingSection({ content }: { content?: PricingPageContent | null }) {
                   }`}
                 >
                   {plan.ctaText ?? "Get Started"}
-                </a>
+                </Link>
               </div>
             );
           })}

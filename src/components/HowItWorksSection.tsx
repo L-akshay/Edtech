@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const steps = [
   {
@@ -126,17 +127,13 @@ function StepImage({
       }`}
     >
       <div className="relative w-[280px] xl:w-[320px] aspect-[4/3] rounded-2xl overflow-hidden border border-[#e5e5e5] bg-[#f7f7f7]">
-        {/* Fallback pattern shown until real image loads */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <IslamicPattern />
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={src}
           alt={alt}
+          width={600}
+          height={450}
           className="absolute inset-0 w-full h-full object-cover"
           onError={(e) => {
-            // Hide broken img so the pattern fallback shows
             (e.target as HTMLImageElement).style.display = "none";
           }}
         />
@@ -340,7 +337,7 @@ export default function HowItWorks() {
         {/* Header */}
         <div className="text-center mb-20">
           <div className="flex items-center justify-center">
-            <img src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" />
+            <Image src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
           <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-5 leading-tight">
             How the process works
@@ -385,14 +382,12 @@ export default function HowItWorks() {
                   </div>
                   <div className="pb-2 flex-1">
                     {/* Image above text on mobile */}
-                    <div className="mb-3 rounded-xl overflow-hidden border border-[#e5e5e5] bg-[#f7f7f7] aspect-[16/7] relative">
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <IslamicPattern />
-                      </div>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                    <div className="mb-3 rounded-xl overflow-hidden border border-[#e5e5e5] bg-[#f7f7f7] aspect-[16/9] relative">
+                      <Image
                         src={step.image}
                         alt={step.imageAlt}
+                        width={600}
+                        height={450}
                         className="absolute inset-0 w-full h-full object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = "none";

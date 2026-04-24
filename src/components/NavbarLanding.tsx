@@ -33,27 +33,27 @@ export function NavbarLanding() {
         {/* Desktop nav */}
         <nav className="hidden lg:flex items-center gap-1">
           {navigation.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex items-center gap-3">
-          {/* <a
+          {/* <Link
             href="#"
             className="text-sm font-semibold text-black hover:underline"
           >
             Sign in
-          </a> */}
-          <a href="#contact-cta" className="btn-accent text-sm">
+          </Link> */}
+          <Link href="#contact-cta" className="btn-accent text-sm">
             Start Free Trial
-          </a>
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -70,18 +70,18 @@ export function NavbarLanding() {
       {mobileOpen && (
         <div className="lg:hidden bg-white border-t border-gray-100 px-6 py-4 flex flex-col gap-3">
           {navigation.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className="text-sm font-medium text-gray-700 py-2"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
-          <a href="#contact-cta" className="btn-accent text-sm mt-2 text-center">
+          <Link href="#contact-cta" className="btn-accent text-sm mt-2 text-center">
             Start Free Trial
-          </a>
+          </Link>
         </div>
       )}
     </header>

@@ -155,9 +155,11 @@ export default function CoursesPage() {
       <section className="pt-20 px-6">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <img
+            <Image
               src="/bismillah.png"
               alt="Bismillah"
+              width={320}
+              height={80}
               className="w-64 sm:w-80"
             />
           </div>
@@ -175,9 +177,9 @@ export default function CoursesPage() {
             timeline, skill milestones, and a teaching methodology tailored to its objectives.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a href="/#pricing" className="btn-accent text-base px-10 py-4">
+            <Link href="/#pricing" className="btn-accent text-base px-10 py-4">
               Start Free Trial
-            </a>
+            </Link>
             <Link href="/#contact-cta" className="btn-outline text-base px-10 py-4">
               Book Assessment Call
             </Link>
@@ -200,8 +202,9 @@ export default function CoursesPage() {
                       <Image
                         src={prog.image}
                         alt={prog.title}
-                        fill
-                        className="object-cover"
+                        width={800}
+                        height={800}
+                        className="w-full h-full object-cover"
                         unoptimized
                       />
                     </div>
@@ -267,12 +270,12 @@ export default function CoursesPage() {
                       </ul>
                     </div>
 
-                    <a
+                    <Link
                       href="/#contact-cta"
                       className="inline-flex items-center justify-center self-start bg-black text-white font-semibold text-sm px-8 py-3.5 rounded-full hover:bg-black/80 transition-colors"
                     >
                       Book Assessment Call
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </div>

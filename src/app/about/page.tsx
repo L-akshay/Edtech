@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { NavbarLanding } from "@/components/NavbarLanding"
 import FooterSection from "@/components/FooterSection"
-
+import Image from "next/image";
+import Link from "next/link";
 
 const values = [
   {
@@ -69,42 +70,6 @@ const storyParagraphs = [
   },
 ]
 
-// ── Image Placeholder ─────────────────────────────────────────────────────
-function ImagePlaceholder({
-  label,
-  aspectClass = "aspect-[4/3]",
-  className = "",
-}: {
-  label: string;
-  aspectClass?: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`${aspectClass} ${className} w-full rounded-2xl bg-[#f0ede8] border border-dashed border-[#c8c4bc] flex flex-col items-center justify-center gap-3 overflow-hidden`}
-    >
-      {/* Camera / image icon */}
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#a09890"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="8" width="18" height="13" rx="2" />
-        <path d="M8 8V6a4 4 0 0 1 8 0v2" />
-        <circle cx="12" cy="14" r="3" />
-      </svg>
-      <span className="text-[11px] font-medium tracking-widest text-[#a09890] uppercase text-center px-4 leading-relaxed">
-        {label}
-      </span>
-    </div>
-  )
-}
-
 // ── Animation helpers ─────────────────────────────────────────────────────
 function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -151,14 +116,8 @@ function StorySection() {
           </FadeIn>
         ))}
       </div>
-
-      {/* ── IMAGE SLOT: Our Story visual ───────────────────────────────────
-           Replace <ImagePlaceholder> with an <img> tag pointing to your photo.
-           Suggested: a candid photo of a student/teacher session, or the team.
-           Recommended size: 1600×900px (16:9) or 1200×800px (3:2).
-      ─────────────────────────────────────────────────────────────────── */}
       <FadeIn delay={80}>
-        <img src="/reading-room.png" alt="quran" className="rounded-md w-200"/>
+        <Image src="/reading-room.png" alt="quran" className="rounded-md h-120 w-full object-cover" width={800} height={500} />
       </FadeIn>
     </div>
   )
@@ -205,7 +164,7 @@ export default function AboutPage() {
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <img src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" />
+            <Image src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
           <h1 className="font-serif text-[2.6rem] sm:text-[3.6rem] font-normal text-black leading-tight mb-7">
             Teaching the Quran<br />With Purpose
@@ -217,7 +176,7 @@ export default function AboutPage() {
           </p>
 
           <div className="mt-14">
-            <img src="/quran.png" alt="quran" className="rounded-md w-250"/>
+            <Image src="/quran.png" alt="quran" className="rounded-md h-[450px] w-full object-cover" width={900} height={400} />
           </div>
         </div>
       </section>
@@ -248,7 +207,7 @@ export default function AboutPage() {
               </div>
 
               <div className="w-full md:w-[300px] lg:w-[360px] flex-shrink-0">            
-                <img src="/reading-room.png" alt="quran" className="rounded-md w-250"/>
+                <Image src="/quran-reading.jpg" alt="quran" className="rounded-md h-70 w-full object-cover" width={1000} height={800} />
               </div>
             </div>
           </section>
@@ -260,9 +219,9 @@ export default function AboutPage() {
             </p>
             <ValuesGrid values={values} />
 
-            <div className="mt-12">
+            <div className="mt-12 flex items-center justify-center">
               <FadeIn>  
-                <img src="/mosque.png" alt="quran" className="rounded-md w-250 h-100"/>
+                <Image src="/mosque.png" alt="quran"  width={1000} height={100} className="rounded-md h-[450px] w-full object-cover" />
               </FadeIn>
             </div>
           </section>
@@ -273,9 +232,9 @@ export default function AboutPage() {
               Our Teaching Approach
             </p>
 
-            <div className="py-10">
+            <div className="py-10 flex justify-center">
             <FadeIn>
-              <img src="/islamic-studies.jpg" alt="quran" className="rounded-md w-250"/>
+              <Image src="/islamic-studies.jpg" alt="quran" className="rounded-md h-110 w-full object-cover" width={1000} height={600} />
             </FadeIn>
             </div>
 
@@ -312,7 +271,7 @@ export default function AboutPage() {
             <div className="flex flex-col-reverse md:flex-row gap-10 md:gap-14 items-center">
 
               <div className="w-full md:w-[300px] lg:w-[360px] flex-shrink-0">
-                <img src="/how-it-works/assessment.png" alt="quran" className="rounded-md w-250"/>
+                <Image src="/how-it-works/assessment.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
               </div>
 
               <div className="flex-1">
@@ -355,7 +314,7 @@ export default function AboutPage() {
               </div>
 
               <div className="w-full md:w-[280px] lg:w-[340px] flex-shrink-0">
-                <img src="/how-it-works/support.png" alt="quran" className="rounded-md w-250"/>
+                <Image src="/how-it-works/support.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
               </div>
             </div>
           </section>
@@ -381,9 +340,9 @@ export default function AboutPage() {
             Join thousands of students worldwide who are learning Quran online
             with certified tutors. Your first session is free.
           </p>
-          <a href="/#contact-cta" className="btn-accent text-base px-10 py-4">
+          <Link href="/#contact-cta" className="btn-accent text-base px-10 py-4">
             Start Free Trial
-          </a>
+          </Link>
         </div>
       </section>
 

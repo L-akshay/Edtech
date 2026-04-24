@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import {
   motion,
-  AnimatePresence,
   useScroll,
   useMotionValueEvent,
 } from "motion/react";
@@ -11,6 +10,7 @@ import Image from "next/image";
 import logo from "@/assets/icons/logo.png"
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 
 
 interface NavbarProps {
@@ -114,7 +114,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
       )}
     >
       {items.map((item, idx) => (
-        <a
+        <Link
           onMouseEnter={() => setHovered(idx)}
           onClick={onItemClick}
           className="relative px-4 py-2 text-black dark:text-neutral-300"
@@ -128,7 +128,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
             />
           )}
           <span className="relative z-20">{item.name}</span>
-        </a>
+        </Link>
       ))}
     </motion.div>
   );
@@ -188,7 +188,7 @@ export const MobileNavToggle = ({
 
 export const NavbarLogo = () => {
   return (
-    <a
+    <Link
       href="/"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal text-black"
     >
@@ -198,7 +198,7 @@ export const NavbarLogo = () => {
         width={168}
         height={38}
       />
-    </a>
+    </Link>
   );
 };
 

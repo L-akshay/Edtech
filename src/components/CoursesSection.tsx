@@ -44,10 +44,12 @@ function CoursesSection() {
         {/* Heading */}
         <div className="text-center mb-20">
           <div className="flex items-center justify-center">
-            <img
+            <Image
               src="/quote.png"
               alt="Bismillah"
               className="w-64 sm:w-90"
+                  width={600}
+                  height={224}
             />
           </div>
           <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-6 leading-tight">
@@ -71,8 +73,9 @@ function CoursesSection() {
                 <Image
                   src={course.image}
                   alt={course.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  width={600}
+                  height={224}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   unoptimized
                 />
                 {/* <span className="absolute top-4 left-4 bg-black text-white text-xs font-semibold px-3 py-1.5 rounded-full">

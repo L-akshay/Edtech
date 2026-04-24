@@ -1,4 +1,6 @@
 import type { HeroContent } from "@/lib/home";
+import Image from "next/image";
+import Link from "next/link";
 
 function HeroSection({ content }: { content: HeroContent }) {
   const headline = content.headline ?? "Learn Quran from the\nComfort of Your Home";
@@ -30,10 +32,12 @@ function HeroSection({ content }: { content: HeroContent }) {
         <div className="max-w-[860px] w-full mx-auto">
           {/* Bismillah — centered, white tinted */}
           <div className="flex items-center justify-center mb-6">
-            <img
+            <Image
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-80 brightness-0 invert opacity-90"
+              width={80}
+              height={80}
             />
           </div>
           <h1 className="font-serif text-[2.6rem] sm:text-[3.2rem] lg:text-[4.2rem] font-normal leading-[1.08] tracking-tight text-white mb-6 whitespace-pre-line">
@@ -44,17 +48,17 @@ function HeroSection({ content }: { content: HeroContent }) {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             {ctas[0] && (
-              <a href={ctas[0].link} className="btn-accent text-base px-8 py-4">
+              <Link href={ctas[0].link} className="btn-accent text-base px-8 py-4">
                 {ctas[0].text}
-              </a>
+              </Link>
             )}
             {ctas[1] && (
-              <a
+              <Link
                 href={ctas[1].link}
                 className="text-base px-8 py-4 rounded-full border-2 border-white text-white font-semibold hover:bg-white hover:text-black transition-colors whitespace-nowrap"
               >
                 {ctas[1].text}
-              </a>
+              </Link>
             )}
           </div>
         </div>

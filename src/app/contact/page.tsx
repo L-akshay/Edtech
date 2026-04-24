@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { NavbarLanding } from "@/components/NavbarLanding";
 import FooterSection from "@/components/FooterSection";
+import Image from "next/image";
+import Link from "next/link";
 
 const contactFaqs = [
   {
@@ -134,10 +136,12 @@ export default function ContactPage() {
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-[720px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <img
+            <Image
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-80"
+              width={800}
+              height={90}
             />
           </div>
           <h1 className="font-serif text-[2.4rem] sm:text-[3.4rem] font-normal text-black leading-tight mb-6">
@@ -148,9 +152,9 @@ export default function ContactPage() {
             No sales scripts. Just a direct discussion about your situation and whether
             we can genuinely help.
           </p>
-          <a href="/#contact-cta" className="btn-accent text-base px-10 py-4">
+          <Link href="/#contact-cta" className="btn-accent text-base px-10 py-4">
             Book Your Free Assessment Call
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -175,12 +179,12 @@ export default function ContactPage() {
                 <p className="text-gray-400 text-sm mb-8">
                   Most assessment calls are scheduled within two business days of a request.
                 </p>
-                <a
+                <Link
                   href="/#contact-cta"
                   className="inline-flex items-center justify-center bg-black text-white font-semibold text-sm px-8 py-3.5 rounded-full hover:bg-black/80 transition-colors"
                 >
                   Book Your Assessment Call
-                </a>
+                </Link>
               </div>
 
               {/* Response times */}
@@ -219,12 +223,12 @@ export default function ContactPage() {
                   For written enquiries, programme questions, or anything you would prefer to
                   communicate in writing. We respond within 24 business hours.
                 </p>
-                <a
+                <Link
                   href="mailto:support@quranmasteronline.com"
                   className="text-xs font-semibold text-black border-b border-black pb-0.5 self-start hover:opacity-50 transition-opacity mt-auto"
                 >
                   support@quranmasteronline.com
-                </a>
+                </Link>
               </div>
 
               {/* WhatsApp */}
@@ -240,14 +244,14 @@ export default function ContactPage() {
                   For quick questions during business hours. Responses typically same day.
                   Available Monday to Friday, 9am to 6pm in your local timezone.
                 </p>
-                <a
+                <Link
                   href="https://wa.me/15551234567"
                   className="text-xs font-semibold text-black border-b border-black pb-0.5 self-start hover:opacity-50 transition-opacity mt-auto"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   +1 (555) 123-4567
-                </a>
+                </Link>
               </div>
 
               {/* Live Chat */}

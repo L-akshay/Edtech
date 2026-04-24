@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { NavbarLanding } from "@/components/NavbarLanding"
 import FooterSection from "@/components/FooterSection"
+import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Terms of Use - Learn Quran Online",
@@ -51,7 +51,7 @@ export default function TermsPage() {
                 <li>Subscription fees are billed monthly in advance</li>
                 <li>You may cancel your subscription at any time from your account dashboard</li>
                 <li>Refund requests are reviewed on a case-by-case basis</li>
-                <li>Contact <a href="mailto:info@quranmasteronline.com" className="underline text-black">info@quranmasteronline.com</a> within 30 days of a charge for refund consideration</li>
+                <li>Contact <Link href="mailto:info@quranmasteronline.com" className="underline text-black">info@quranmasteronline.com</Link> within 30 days of a charge for refund consideration</li>
               </ul>
             </section>
 
@@ -78,9 +78,9 @@ export default function TermsPage() {
               <h2 className="font-serif text-xl font-bold text-black mb-3">Contact</h2>
               <p>
                 For questions about these terms, email us at{" "}
-                <a href="mailto:info@quranmasteronline.com" className="underline text-black">
+                <Link href="mailto:info@quranmasteronline.com" className="underline text-black">
                   info@quranmasteronline.com
-                </a>
+                </Link>
               </p>
             </section>
           </div>

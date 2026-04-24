@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { NavbarLanding } from "@/components/NavbarLanding"
 import FooterSection from "@/components/FooterSection"
+import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Learn Quran Online",
@@ -67,9 +68,9 @@ export default function PrivacyPage() {
               <p>
                 You have the right to access, correct, or delete your personal data at any time. To make a request,
                 contact us at{" "}
-                <a href="mailto:privacy@quranmasteronline.com" className="underline text-black">
+                <Link href="mailto:privacy@quranmasteronline.com" className="underline text-black">
                   privacy@quranmasteronline.com
-                </a>
+                </Link>
                 . We will respond within 30 days.
               </p>
             </section>
@@ -94,9 +95,9 @@ export default function PrivacyPage() {
               <h2 className="font-serif text-xl font-bold text-black mb-3">Contact</h2>
               <p>
                 For privacy questions, email{" "}
-                <a href="mailto:privacy@quranmasteronline.com" className="underline text-black">
+                <Link href="mailto:privacy@quranmasteronline.com" className="underline text-black">
                   privacy@quranmasteronline.com
-                </a>
+                </Link>
               </p>
             </section>
           </div>

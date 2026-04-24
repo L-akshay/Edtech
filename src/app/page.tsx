@@ -2,7 +2,6 @@ import { NavbarLanding } from "@/components/NavbarLanding";
 import HeroSection from "@/components/HeroSection";
 import ProbSolSection from "@/components/CoursesSection";
 import HowItWorks from "@/components/HowItWorksSection";
-import FeaturesSection from "@/components/FeaturesSection";
 import PricingSection from "@/components/PricingSection";
 import ComparisonSection from "@/components/ComparisonSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -39,10 +38,6 @@ export default function Home() {
         <ProbSolSection />
 
         <HowItWorks />
-        
-        {/* <SocialProof content={homeContent.socialProof} /> */}
-
-        {/* <FeaturesSection content={homeContent.features} /> */}
 
         <ComparisonSection />
 

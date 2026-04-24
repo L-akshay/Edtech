@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 
 const differentiators = [
   {
@@ -81,10 +82,12 @@ function ComparisonSection() {
         {/* Header */}
         <div className="text-center mb-16">
           <div className="flex items-center justify-center">
-            <img
+            <Image
               src="/quote.png"
               alt="Bismillah"
               className="w-64 sm:w-90"
+              width={800}
+              height={90}
             />
           </div>
           <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-black mb-5">
