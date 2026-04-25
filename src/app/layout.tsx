@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   title: "Learn Quran Online - Learn Quran from Expert Tutors",
   description:
     "Learn Quran online with certified tutors. Tajweed, Quran reading, and memorization courses for all ages. Start your free trial today.",
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    shortcut: [{ url: "/favicon.png", type: "image/png" }],
+    apple: [{ url: "/favicon.png", type: "image/png" }],
+  },
 }
 
 export default function RootLayout({

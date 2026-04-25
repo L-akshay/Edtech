@@ -221,7 +221,8 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
       <div className="max-w-[1100px] mx-auto">
         {/* Calligraphy image */}
         <div className="flex items-center justify-center">
-          <Image
+          <Image 
+  style={{ height: "auto" }} 
             src="/alhamdulillah.png"
             alt="Alhamdulillah"
             className="w-24 sm:w-40"

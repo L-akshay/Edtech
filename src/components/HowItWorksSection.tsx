@@ -127,7 +127,8 @@ function StepImage({
       }`}
     >
       <div className="relative w-[280px] xl:w-[320px] aspect-[4/3] rounded-2xl overflow-hidden border border-[#e5e5e5] bg-[#f7f7f7]">
-        <Image
+        <Image 
+          // style={{ height: "auto" }} 
           src={src}
           alt={alt}
           width={600}
@@ -302,7 +303,8 @@ export default function HowItWorks() {
         {/* Header */}
         <div className="text-center mb-20">
           <div className="flex items-center justify-center">
-            <Image src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
+            <Image 
+  style={{ height: "auto" }}  src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
           <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-5 leading-tight">
             How the process works
@@ -348,7 +350,7 @@ export default function HowItWorks() {
                   <div className="pb-2 flex-1">
                     {/* Image above text on mobile */}
                     <div className="mb-3 rounded-xl overflow-hidden border border-[#e5e5e5] bg-[#f7f7f7] aspect-[16/9] relative">
-                      <Image
+                      <Image 
                         src={step.image}
                         alt={step.imageAlt}
                         width={600}

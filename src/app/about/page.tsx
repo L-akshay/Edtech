@@ -116,9 +116,13 @@ function StorySection() {
           </FadeIn>
         ))}
       </div>
-      <FadeIn delay={80}>
-        <Image src="/reading-room.png" alt="quran" className="rounded-md h-120 w-full object-cover" width={800} height={500} />
-      </FadeIn>
+
+      <div className="flex justify-center">
+        <FadeIn delay={80}>
+          <Image 
+    style={{ width: "auto" }}  src="/reading-room.png" alt="quran" className="rounded-md h-120 w-full object-cover" width={800} height={500} />
+        </FadeIn>
+      </div>
     </div>
   )
 }
@@ -164,7 +168,8 @@ export default function AboutPage() {
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <Image src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
+            <Image 
+  style={{ height: "auto" }}  src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
           <h1 className="font-serif text-[2.6rem] sm:text-[3.6rem] font-normal text-black leading-tight mb-7">
             Teaching the Quran<br />With Purpose
@@ -176,7 +181,8 @@ export default function AboutPage() {
           </p>
 
           <div className="mt-14">
-            <Image src="/quran.png" alt="quran" className="rounded-md h-[450px] w-full object-cover" width={900} height={400} />
+            <Image 
+  style={{ height: "auto" }}  src="/quran.png" alt="quran" className="rounded-md h-[450px] w-full object-cover" width={900} height={400} />
           </div>
         </div>
       </section>
@@ -207,7 +213,8 @@ export default function AboutPage() {
               </div>
 
               <div className="w-full md:w-[300px] lg:w-[360px] flex-shrink-0">            
-                <Image src="/quran-reading.jpg" alt="quran" className="rounded-md h-70 w-full object-cover" width={1000} height={800} />
+                <Image 
+  style={{ height: "auto" }}  src="/quran-reading.jpg" alt="quran" className="rounded-md h-70 w-full object-cover" width={1000} height={800} />
               </div>
             </div>
           </section>
@@ -221,7 +228,8 @@ export default function AboutPage() {
 
             <div className="mt-12 flex items-center justify-center">
               <FadeIn>  
-                <Image src="/mosque.png" alt="quran"  width={1000} height={100} className="rounded-md h-[450px] w-full object-cover" />
+                <Image 
+  style={{ height: "auto" }}  src="/mosque.png" alt="quran"  width={1000} height={100} className="rounded-md h-[450px] w-full object-cover" />
               </FadeIn>
             </div>
           </section>
@@ -234,7 +242,8 @@ export default function AboutPage() {
 
             <div className="py-10 flex justify-center">
             <FadeIn>
-              <Image src="/islamic-studies.jpg" alt="quran" className="rounded-md h-110 w-full object-cover" width={1000} height={600} />
+              <Image 
+  style={{ height: "auto" }}  src="/islamic-studies.jpg" alt="quran" className="rounded-md h-110 w-full object-cover" width={1000} height={600} />
             </FadeIn>
             </div>
 
@@ -271,7 +280,8 @@ export default function AboutPage() {
             <div className="flex flex-col-reverse md:flex-row gap-10 md:gap-14 items-center">
 
               <div className="w-full md:w-[300px] lg:w-[360px] flex-shrink-0">
-                <Image src="/how-it-works/assessment.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
+                <Image 
+  style={{ height: "auto" }}  src="/how-it-works/assessment.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
               </div>
 
               <div className="flex-1">
@@ -314,7 +324,8 @@ export default function AboutPage() {
               </div>
 
               <div className="w-full md:w-[280px] lg:w-[340px] flex-shrink-0">
-                <Image src="/how-it-works/support.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
+                <Image 
+  style={{ height: "auto" }}  src="/how-it-works/support.png" alt="quran" className="rounded-md h-100 w-full object-cover" width={1000} height={600} />
               </div>
             </div>
           </section>

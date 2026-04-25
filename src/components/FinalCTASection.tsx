@@ -8,16 +8,18 @@ function FinalCTASection() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    const subject = encodeURIComponent(`Enquiry from ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-    );
-    window.location.href = `mailto:support@learnquranonline.com?subject=${subject}&body=${body}`;
-    setSubmitted(true);
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!name.trim() || !email.trim() || !message.trim()) return;
+
+  const res = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, message }),
+  });
+
+  if (res.ok) setSubmitted(true);
+};
 
   return (
     <section className="py-28 px-6 bg-black" id="contact-cta">
@@ -30,10 +32,11 @@ function FinalCTASection() {
               Get in Touch
             </p>
             <div className="flex">
-            <Image
+            <Image 
+  style={{ height: "auto" }} 
               src="/bismillah.png"
               alt="Bismillah"
-              className="w-64 sm:w-70 brightness-0 invert opacity-90"
+              className="w-64 sm:w-70 brightness-0 invert opacity-90 h-auto"
               width={800}
               height={90}
             />

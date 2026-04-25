@@ -44,7 +44,8 @@ function CoursesSection() {
         {/* Heading */}
         <div className="text-center mb-20">
           <div className="flex items-center justify-center">
-            <Image
+            <Image 
+              style={{ height: "auto" }} 
               src="/quote.png"
               alt="Bismillah"
               className="w-64 sm:w-90"
@@ -70,11 +71,12 @@ function CoursesSection() {
             >
               {/* Image */}
               <div className="relative w-full h-56 overflow-hidden flex-shrink-0">
-                <Image
+                <Image 
+                  // style={{ width: "auto", height: "auto" }} 
                   src={course.image}
                   alt={course.title}
                   width={600}
-                  height={224}
+                  height={324}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   unoptimized
                 />

@@ -150,7 +150,8 @@
 //                     overflow: "hidden",
 //                     aspectRatio: "4/5",
 //                   }}>
-//                     <Image
+//                     <Image 
+  // style={{ height: "auto" }} 
 //                       src={cs.imgSrc}
 //                       alt={cs.name}
 //                       style={{

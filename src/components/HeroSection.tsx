@@ -32,7 +32,8 @@ function HeroSection({ content }: { content: HeroContent }) {
         <div className="max-w-[860px] w-full mx-auto">
           {/* Bismillah — centered, white tinted */}
           <div className="flex items-center justify-center mb-6">
-            <Image
+            <Image 
+  style={{ height: "auto" }} 
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-80 brightness-0 invert opacity-90"

@@ -82,7 +82,8 @@ function ComparisonSection() {
         {/* Header */}
         <div className="text-center mb-16">
           <div className="flex items-center justify-center">
-            <Image
+            <Image 
+  style={{ height: "auto" }} 
               src="/quote.png"
               alt="Bismillah"
               className="w-64 sm:w-90"

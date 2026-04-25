@@ -155,7 +155,8 @@ export default function CoursesPage() {
       <section className="pt-20 px-6">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <Image
+            <Image 
+  style={{ height: "auto" }} 
               src="/bismillah.png"
               alt="Bismillah"
               width={320}
@@ -199,7 +200,8 @@ export default function CoursesPage() {
                   {/* Image — stretches full height of content */}
                   <div className="w-full md:w-[40%] flex-shrink-0">
                     <div className="relative w-full h-64 md:h-full min-h-[500px] rounded-2xl overflow-hidden sticky top-24">
-                      <Image
+                      <Image 
+                        style={{ width: "auto" }} 
                         src={prog.image}
                         alt={prog.title}
                         width={800}

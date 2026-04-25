@@ -136,7 +136,8 @@ export default function ContactPage() {
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-[720px] mx-auto text-center">
           <div className="flex items-center justify-center">
-            <Image
+            <Image 
+  style={{ height: "auto" }} 
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-80"

@@ -192,7 +192,8 @@ export const NavbarLogo = () => {
       href="/"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal text-black"
     >
-      <Image
+      <Image 
+  style={{ height: "auto" }} 
         src={logo}
         alt="logo"
         width={168}

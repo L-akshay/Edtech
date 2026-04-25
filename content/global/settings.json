@@ -2,7 +2,9 @@
   "navigation": [
     { "label": "Courses", "href": "/courses" },
     { "label": "How It Works", "href": "/#howitworks" },
+    { "label": "Features", "href": "/#features" },
     { "label": "Pricing", "href": "/#pricing" },
+    { "label": "FAQ", "href": "/#faqs" }
   ],
   "footer": {
     "social": [
@@ -20,6 +22,6 @@
   "seo": {
     "metaTitle": "Learn Quran Online - Learn Quran from Expert Tutors",
     "metaDescription": "Learn Quran online with certified tutors. Tajweed, Quran reading, and memorization courses for all ages. Start your free trial today.",
-    "favicon": ""
+    "favicon": "/favicon.png"
   }
 }
