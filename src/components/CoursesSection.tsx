@@ -1,115 +1,237 @@
+"use client";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 const courses = [
   {
-    number: "01",
+    id: 0,
+    tabLabel: "Quran Reading",
+    tabIcon: "/icons/reading.png",
+    emoji: "🎙️",
     image: "/quran-reading.jpg",
-    title: "Quranic Arabic Foundations",
+    title: "Learn Quran Reading",
     tag: "Beginners & Non-Readers",
     description:
-      "Designed for adults and older children with no prior Arabic reading ability. The programme moves from letter mechanics through to independent reading of actual Quranic text, with pronunciation correct from the first session rather than retrofitted later.",
+      "We made the Holy Quran learning so undemanding and comfortable throughout our online scholastic system. We have experienced and expert Holy Quran tutors who dare to dig deeper into your interest to learn the Holy Quran more deeply. Try once to stick forever with us.",
+    slug: "quranic-arabic-foundations",
   },
   {
-    number: "02",
-    image: "/tajweed.jpg",
-    title: "Tajweed Rules Mastery",
-    tag: "Intermediate Learners",
-    description:
-      "For learners who read but want precision. Covers all 20 Tajweed rules with phonetic rationale behind each — not just what the rule is but why it exists and how it functions across different phonetic contexts. Can be taken standalone or combined with the Foundations programme.",
-  },
-  {
-    number: "03",
+    id: 1,
+    tabLabel: "Quran Memorization",
+    tabIcon: "/icons/memo.png",
+    emoji: "🧠",
     image: "/memorization.jpg",
-    title: "Structured Hifz Programme",
+    title: "Quran Memorization",
     tag: "Memorisation",
     description:
-      "Full Quran memorisation is achievable with the right methodology. Builds on a retention-first structure, integrates Tajweed from day one, and uses layered review protocols to move content into long-term memory. Designed for working adults with realistic daily time constraints.",
+    "We especially offer the Quran memorization courses to spread out the power of the Holy Quran among millions of hearts. Learn the Quran even to secure your next life. We primarily have non-manual Hafiz-e-Quran teachers to polish up your Quran memorizing skills stage by stage.",
+    slug: "structured-hifz-programme",
   },
   {
-    number: "04",
+    id: 2,
+    tabLabel: "Tajweed – 3 Modules",
+    tabIcon: "/icons/tajweed.png",
+    // emoji: "📖",
+    image: "/tajweed.jpg",
+    title: "Learn Tajweed",
+    tag: "Intermediate Learners",
+    description:
+      "We offer the Quran Tajweed learning through its professional tajweed teachers. If you know how to read the Quran and intend to augment your Tajweed skills, you are at the right place as we would drive your interest towards the expertise in the Holy Quran.",
+    slug: "tajweed-rules-mastery",
+  },
+  {
+    id: 3,
+    tabLabel: "Islamic Studies",
+    tabIcon: "/icons/islamic.png",
+    emoji: "🌙",
     image: "/islamic-studies.jpg",
-    title: "Quranic Interpretation Essentials",
+    title: "Islamic Studies",
     tag: "Understanding & Depth",
     description:
-      "Reading and memorising the Quran becomes a different experience when you understand what you are engaging with. Explores selected Surahs through historical context, vocabulary depth, thematic structure, and connection to lived experience. Available standalone or in combination with other programmes.",
+      "Supplement your Quranic learning with foundational Islamic knowledge. Explore selected Surahs through their historical context, vocabulary depth, thematic structure, and connection to lived experience. Available standalone or in combination with other programmes.",
+    slug: "quranic-interpretation-essentials",
   },
 ];
 
-function CoursesSection() {
+// Ornamental divider matching the reference
+function Divider() {
   return (
-    <section className="py-20 px-6 " id="courses">
-      <div className="max-w-[1200px] mx-auto">
+    <div className="flex items-center justify-center gap-3 my-3">
+      <div className="h-px w-10 bg-black/20" />
+      <span className="text-black/30 text-xs">✦</span>
+      <div className="h-px w-10 bg-black/20" />
+    </div>
+  );
+}
 
-        {/* Heading */}
-        <div className="text-center mb-20">
-          <div className="flex items-center justify-center">
-            <Image 
-              style={{ height: "auto" }} 
-              src="/quote.png"
-              alt="Bismillah"
-              className="w-64 sm:w-90"
-                  width={600}
-                  height={224}
-            />
-          </div>
-          <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-6 leading-tight">
-            Learn in every way your heart desires
-          </h2>
-          <p className="text-gray-500 text-lg max-w-[640px] mx-auto leading-relaxed">
-            Four structured programmes — each designed around a specific learning goal,
-            delivered one-on-one with a certified tutor.
-          </p>
+export default function CoursesSection() {
+  const [active, setActive] = useState(0);
+  const course = courses[active];
+
+  return (
+    <section className="py-0 px-0" id="courses">
+
+      {/* ── Dark header with tabs ── */}
+      <div
+        className="relative py-16 px-6 text-center"
+       style={{
+        backgroundImage: "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),url('/islamic-bg.png')",
+        backgroundSize: "cover",        // makes image cover full area
+        backgroundPosition: "center",   // keeps image centered
+        backgroundRepeat: "no-repeat",  // avoids repeating
+      }}
+      >
+        {/* Calligraphy */}
+        <div className="flex justify-center mb-4">
+          <Image
+            src="/bismillah.png"
+            alt="Bismillah"
+            width={280}
+            height={70}
+            className="brightness-0 invert opacity-80"
+            style={{ height: "auto" }}
+          />
         </div>
 
-        {/* Cards grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-left mb-16">
-          {courses.map((course, i) => (
-            <div
-              key={i}
-              className="card-hover group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#e5e5e5] flex flex-col h-full"
-            >
-              {/* Image */}
-              <div className="relative w-full h-56 overflow-hidden flex-shrink-0">
-                <Image 
-                  // style={{ width: "auto", height: "auto" }} 
-                  src={course.image}
-                  alt={course.title}
-                  width={600}
-                  height={324}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  unoptimized
-                />
-                {/* <span className="absolute top-4 left-4 bg-black text-white text-xs font-semibold px-3 py-1.5 rounded-full">
-                  {course.number}
-                </span> */}
-              </div>
+        <h2 className="font-serif text-[2rem] sm:text-[2.8rem] font-bold text-white mb-2">
+          Our Plan for Individual Courses
+        </h2>
+        <Divider />
+        <p className="text-white/60 text-sm sm:text-base max-w-[680px] mx-auto leading-relaxed mb-12">
+          We undergo the versatile modules of the Quran&apos;s tajweed learning to make you perfect anyhow.
+          Our professional learning programs divided the learning Tajweed into three several stages to make
+          you comfortable while learning Tajweed.
+        </p>
 
-              {/* Text */}
-              <div className="p-7 flex flex-col gap-3 flex-1">
-                <span className="text-xs font-semibold tracking-widest text-gray-400 uppercase">
-                  {course.tag}
+        {/* ── Tabs ── */}
+        <div className="flex flex-wrap justify-center gap-0 max-w-[700px] mx-auto">
+          {courses.map((c) => {
+            const isActive = active === c.id;
+            return (
+              <button
+                key={c.id}
+                onClick={() => setActive(c.id)}
+                className={`relative flex flex-col items-center gap-3 px-8 py-5 min-w-[140px] transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "bg-white text-black rounded-t-xl shadow-lg z-10"
+                    : "bg-white/10 text-white/60 hover:bg-white/20"
+                }`}
+              >
+                {/* Icon */}
+                <div className={`w-14 h-14 flex items-center justify-center rounded-full ${isActive ? "bg-white" : "bg-white/10"}`}>
+                  {isActive ? (
+                    <Image
+                      src={c.tabIcon}
+                      alt={c.tabLabel}
+                      width={40}
+                      height={40}
+                      className="object-contain"
+                      unoptimized
+                    />
+                  ) : (
+                    <Image
+                      src={c.tabIcon}
+                      alt={c.tabLabel}
+                      width={40}
+                      height={40}
+                      className="object-contain grayscale opacity-50"
+                      unoptimized
+                    />
+                  )}
+                </div>
+                <span className={`text-xs font-semibold whitespace-nowrap ${isActive ? "text-black" : "text-white/60"}`}>
+                  {c.tabLabel}
                 </span>
-                <h3 className="font-sans font-semibold text-lg text-black leading-snug">
-                  {course.title}
-                </h3>
-                <p className="text-sm text-gray-500 font-sans leading-relaxed flex-1">
-                  {course.description}
-                </p>
-                <Link
-                  href="/courses"
-                  className="mt-3 text-sm font-semibold text-black border-b border-black pb-0.5 self-start hover:opacity-50 transition-opacity"
-                >
-                  Learn more →
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
 
+                {/* Active indicator triangle */}
+                {isActive && (
+                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-0 h-0"
+                    style={{
+                      borderLeft: "12px solid transparent",
+                      borderRight: "12px solid transparent",
+                      borderTop: "12px solid white",
+                    }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Active course detail panel ── */}
+      <div className="px-6 py-16">
+        <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row gap-12 items-center">
+
+          {/* Left — text */}
+          <div className="flex-1">
+            {/* Emoji + icon */}
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-4xl">{course.emoji}</span>
+              <Image
+                src={course.tabIcon}
+                alt={course.title}
+                width={48}
+                height={48}
+                className="object-contain"
+                unoptimized
+              />
+            </div>
+
+            <h3 className="font-serif text-[2rem] sm:text-[2.6rem] font-bold text-black mb-2 leading-tight">
+              {course.title}
+            </h3>
+            {/* <Divider /> */}
+
+            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8 max-w-[480px]">
+              {course.description}
+            </p>
+
+            {/* Buttons */}
+            <div className="flex flex-wrap items-center gap-5">
+              <a
+                href="/#contact-cta"
+                className="bg-black text-white text-sm font-bold px-7 py-3 rounded-md hover:bg-black/80 transition-colors"
+              >
+                Get Enrolled Now
+              </a>
+              <Link
+                href={`/courses#${course.slug}`}
+                className="text-sm font-semibold text-black flex items-center gap-1 hover:opacity-60 transition-opacity"
+              >
+                More Details →
+              </Link>
+            </div>
+          </div>
+
+          {/* Right — image */}
+          <div className="w-full md:w-[45%] flex-shrink-0">
+            <div className="relative rounded-2xl overflow-hidden aspect-[4/3]">
+              <Image
+                src={course.image}
+                alt={course.title}
+                width={700}
+                height={525}
+                className="object-cover"
+                unoptimized
+              />
+              {/* Green corner accent matching reference */}
+              {/* <div className="absolute bottom-3 right-3 w-16 h-16 border-4 border-black/20 rounded-sm pointer-events-none" /> */}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── View all CTA ── */}
+      <div className="pb-16 text-center">
+        <Link
+          href="/courses"
+          className="btn-outline text-sm px-10 py-3"
+        >
+          View All Programmes
+        </Link>
       </div>
     </section>
   );
 }
-
-export default CoursesSection;

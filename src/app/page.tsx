@@ -1,6 +1,5 @@
 import { NavbarLanding } from "@/components/NavbarLanding";
 import HeroSection from "@/components/HeroSection";
-import ProbSolSection from "@/components/CoursesSection";
 import HowItWorks from "@/components/HowItWorksSection";
 import PricingSection from "@/components/PricingSection";
 import ComparisonSection from "@/components/ComparisonSection";
@@ -12,6 +11,7 @@ import { getHomePageContent } from "@/lib/home";
 import { getPricingPageContent } from "@/lib/pricing";
 import { getAllTestimonials } from "@/lib/testimonials";
 import WhoStudiesWithUs from "@/components/WhoStudiesWithUs";
+import CoursesSection from "@/components/CoursesSection";
 
 export default function Home() {
   const homeContent = getHomePageContent();
@@ -35,11 +35,12 @@ export default function Home() {
       <main>
         <HeroSection content={homeContent.hero} />
 
-        <ProbSolSection />
+        <ComparisonSection />
+        
+        <CoursesSection />
 
         <HowItWorks />
 
-        <ComparisonSection />
 
         <WhoStudiesWithUs/>
 

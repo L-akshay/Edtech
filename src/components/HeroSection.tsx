@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import type { HeroContent } from "@/lib/home";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,13 +9,11 @@ function HeroSection({ content }: { content: HeroContent }) {
   const subheadline =
     content.subheadline ??
     "Connect with certified Quran tutors for live, one-on-one sessions. Tajweed, reading, and memorization — for every age and level.";
-  const ctas = content.ctas ?? [
-    { text: "Start Free Trial", link: "/#pricing" },
-    { text: "Explore Courses", link: "/courses" },
-  ];
+
+  const [enrollFor, setEnrollFor] = useState<"myself" | "child">("myself");
 
   return (
-    <section className="relative w-full min-h-screen overflow-hidden pb-5 mb-20">
+    <section className="relative w-full min-h-screen overflow-hidden pb-5">
       {/* Looping background video */}
       <video
         autoPlay
@@ -24,44 +24,86 @@ function HeroSection({ content }: { content: HeroContent }) {
         src="/hero-section.mp4"
       />
 
-      {/* Dark overlay so text is readable */}
+      {/* Dark overlay */}
       <div className="absolute inset-0 bg-black/55" />
 
-      {/* Text content on top */}
+      {/* Content */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 text-center pt-16">
         <div className="max-w-[860px] w-full mx-auto">
-          {/* Bismillah — centered, white tinted */}
+
+          {/* Bismillah */}
           <div className="flex items-center justify-center mb-6">
-            <Image 
-  style={{ height: "auto" }} 
+            <Image
+              style={{ height: "auto" }}
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-80 brightness-0 invert opacity-90"
-              width={80}
+              width={320}
               height={80}
             />
           </div>
+
+          {/* Headline */}
           <h1 className="font-serif text-[2.6rem] sm:text-[3.2rem] lg:text-[4.2rem] font-normal leading-[1.08] tracking-tight text-white mb-6 whitespace-pre-line">
             {headline}
           </h1>
+
+          {/* Subheadline */}
           <p className="text-lg sm:text-xl text-white/80 max-w-[580px] mx-auto mb-10 leading-relaxed">
             {subheadline}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            {ctas[0] && (
-              <Link href={ctas[0].link} className="btn-accent text-base px-8 py-4">
-                {ctas[0].text}
-              </Link>
-            )}
-            {ctas[1] && (
+
+          {/* ── Enrollment widget ── */}
+          <div className="flex flex-col items-center gap-3">
+            {/* Pill row */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-full overflow-hidden shadow-xl w-full max-w-[560px]">
+
+              {/* Label */}
+              <span className="px-5 py-4 text-sm font-semibold text-gray-500 whitespace-nowrap border-b sm:border-b-0 sm:border-r border-gray-200 text-center sm:text-left">
+                I Want To Enroll For?
+              </span>
+
+              {/* Radio options */}
+              <div className="flex items-center justify-center gap-6 px-5 py-4 flex-1">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="enrollFor"
+                    value="myself"
+                    checked={enrollFor === "myself"}
+                    onChange={() => setEnrollFor("myself")}
+                    className="w-4 h-4 accent-black cursor-pointer"
+                  />
+                  <span className="text-sm font-medium text-gray-700">My Self</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="enrollFor"
+                    value="child"
+                    checked={enrollFor === "child"}
+                    onChange={() => setEnrollFor("child")}
+                    className="w-4 h-4 accent-black cursor-pointer"
+                  />
+                  <span className="text-sm font-medium text-gray-700">My Child</span>
+                </label>
+              </div>
+
+              {/* CTA button */}
               <Link
-                href={ctas[1].link}
-                className="text-base px-8 py-4 rounded-full border-2 border-white text-white font-semibold hover:bg-white hover:text-black transition-colors whitespace-nowrap"
+                href={`/#contact-cta?for=${enrollFor}`}
+                className="bg-black text-white text-sm font-bold px-8 py-4 hover:bg-black/80 transition-colors whitespace-nowrap text-center sm:rounded-r-full"
               >
-                {ctas[1].text}
+                Start Now
               </Link>
-            )}
+            </div>
+
+            {/* Trust line */}
+            <p className="text-white/50 text-xs">
+              Our well trained Quran tutors will impress you — guaranteed!
+            </p>
           </div>
+
         </div>
       </div>
     </section>

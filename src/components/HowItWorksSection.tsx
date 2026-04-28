@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Divider } from "./Divider";
 
 const steps = [
   {
@@ -309,6 +310,7 @@ export default function HowItWorks() {
           <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-5 leading-tight">
             How the process works
           </h2>
+          <Divider/>
           <p className="text-gray-500 text-lg max-w-[520px] mx-auto leading-relaxed">
             From your first conversation to long-term accountability — every step is
             deliberate, structured, and built around you.
