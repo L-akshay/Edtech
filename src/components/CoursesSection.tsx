@@ -2,55 +2,35 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLanguage } from "@/providers/LanguageProvider";
 
-const courses = [
+const courseData = [
   {
     id: 0,
-    tabLabel: "Quran Reading",
     tabIcon: "/icons/reading.png",
     emoji: "🎙️",
     image: "/quran-reading.jpg",
-    title: "Learn Quran Reading",
-    tag: "Beginners & Non-Readers",
-    description:
-      "We made the Holy Quran learning so undemanding and comfortable throughout our online scholastic system. We have experienced and expert Holy Quran tutors who dare to dig deeper into your interest to learn the Holy Quran more deeply. Try once to stick forever with us.",
-    slug: "quranic-arabic-foundations",
+    slug: "quran-reading",
   },
   {
     id: 1,
-    tabLabel: "Quran Memorization",
     tabIcon: "/icons/memo.png",
     emoji: "🧠",
     image: "/memorization.jpg",
-    title: "Quran Memorization",
-    tag: "Memorisation",
-    description:
-    "We especially offer the Quran memorization courses to spread out the power of the Holy Quran among millions of hearts. Learn the Quran even to secure your next life. We primarily have non-manual Hafiz-e-Quran teachers to polish up your Quran memorizing skills stage by stage.",
-    slug: "structured-hifz-programme",
+    slug: "quran-memorization",
   },
   {
     id: 2,
-    tabLabel: "Tajweed – 3 Modules",
     tabIcon: "/icons/tajweed.png",
-    // emoji: "📖",
     image: "/tajweed.jpg",
-    title: "Learn Tajweed",
-    tag: "Intermediate Learners",
-    description:
-      "We offer the Quran Tajweed learning through its professional tajweed teachers. If you know how to read the Quran and intend to augment your Tajweed skills, you are at the right place as we would drive your interest towards the expertise in the Holy Quran.",
-    slug: "tajweed-rules-mastery",
+    slug: "tajweed",
   },
   {
     id: 3,
-    tabLabel: "Islamic Studies",
     tabIcon: "/icons/islamic.png",
     emoji: "🌙",
     image: "/islamic-studies.jpg",
-    title: "Islamic Studies",
-    tag: "Understanding & Depth",
-    description:
-      "Supplement your Quranic learning with foundational Islamic knowledge. Explore selected Surahs through their historical context, vocabulary depth, thematic structure, and connection to lived experience. Available standalone or in combination with other programmes.",
-    slug: "quranic-interpretation-essentials",
+    slug: "language-courses",
   },
 ];
 
@@ -67,7 +47,9 @@ function Divider() {
 
 export default function CoursesSection() {
   const [active, setActive] = useState(0);
-  const course = courses[active];
+  const { t } = useLanguage();
+  const activeCourseData = courseData[active];
+  const activeCourseText = t.courses.items[active];
 
   return (
     <section className="py-0 px-0" id="courses">
@@ -95,19 +77,18 @@ export default function CoursesSection() {
         </div>
 
         <h2 className="font-serif text-[2rem] sm:text-[2.8rem] font-bold text-white mb-2">
-          Our Plan for Individual Courses
+          {t.courses.title}
         </h2>
         <Divider />
         <p className="text-white/60 text-sm sm:text-base max-w-[680px] mx-auto leading-relaxed mb-12">
-          We undergo the versatile modules of the Quran&apos;s tajweed learning to make you perfect anyhow.
-          Our professional learning programs divided the learning Tajweed into three several stages to make
-          you comfortable while learning Tajweed.
+          {t.courses.description}
         </p>
 
         {/* ── Tabs ── */}
         <div className="flex flex-wrap justify-center gap-0 max-w-[700px] mx-auto">
-          {courses.map((c) => {
+          {courseData.map((c, idx) => {
             const isActive = active === c.id;
+            const itemText = t.courses.items[idx];
             return (
               <button
                 key={c.id}
@@ -123,7 +104,7 @@ export default function CoursesSection() {
                   {isActive ? (
                     <Image
                       src={c.tabIcon}
-                      alt={c.tabLabel}
+                      alt={itemText.tabLabel}
                       width={40}
                       height={40}
                       className="object-contain"
@@ -132,7 +113,7 @@ export default function CoursesSection() {
                   ) : (
                     <Image
                       src={c.tabIcon}
-                      alt={c.tabLabel}
+                      alt={itemText.tabLabel}
                       width={40}
                       height={40}
                       className="object-contain grayscale opacity-50"
@@ -141,7 +122,7 @@ export default function CoursesSection() {
                   )}
                 </div>
                 <span className={`text-xs font-semibold whitespace-nowrap ${isActive ? "text-black" : "text-white/60"}`}>
-                  {c.tabLabel}
+                  {itemText.tabLabel}
                 </span>
 
                 {/* Active indicator triangle */}
@@ -168,10 +149,10 @@ export default function CoursesSection() {
           <div className="flex-1">
             {/* Emoji + icon */}
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-4xl">{course.emoji}</span>
+              <span className="text-4xl">{activeCourseData.emoji}</span>
               <Image
-                src={course.tabIcon}
-                alt={course.title}
+                src={activeCourseData.tabIcon}
+                alt={activeCourseText.title}
                 width={48}
                 height={48}
                 className="object-contain"
@@ -180,12 +161,12 @@ export default function CoursesSection() {
             </div>
 
             <h3 className="font-serif text-[2rem] sm:text-[2.6rem] font-bold text-black mb-2 leading-tight">
-              {course.title}
+              {activeCourseText.title}
             </h3>
             {/* <Divider /> */}
 
             <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-8 max-w-[480px]">
-              {course.description}
+              {activeCourseText.description}
             </p>
 
             {/* Buttons */}
@@ -194,13 +175,14 @@ export default function CoursesSection() {
                 href="/#contact-cta"
                 className="bg-black text-white text-sm font-bold px-7 py-3 rounded-md hover:bg-black/80 transition-colors"
               >
-                Get Enrolled Now
+                {t.courses.getEnrolled}
               </a>
               <Link
-                href={`/courses#${course.slug}`}
-                className="text-sm font-semibold text-black flex items-center gap-1 hover:opacity-60 transition-opacity"
+                href={`/courses/${activeCourseData.slug}`}
+                className="text-sm font-semibold text-black flex items-center gap-1 hover:opacity-60 transition-opacity rtl:flex-row-reverse"
               >
-                More Details →
+                <span className="rtl:rotate-180">→</span>
+                {t.courses.moreDetails}
               </Link>
             </div>
           </div>
@@ -209,8 +191,8 @@ export default function CoursesSection() {
           <div className="w-full md:w-[45%] flex-shrink-0">
             <div className="relative rounded-2xl overflow-hidden aspect-[4/3]">
               <Image
-                src={course.image}
-                alt={course.title}
+                src={activeCourseData.image}
+                alt={activeCourseText.title}
                 width={700}
                 height={525}
                 className="object-cover"
@@ -229,7 +211,7 @@ export default function CoursesSection() {
           href="/courses"
           className="btn-outline text-sm px-10 py-3"
         >
-          View All Programmes
+          {t.courses.viewAll}
         </Link>
       </div>
     </section>

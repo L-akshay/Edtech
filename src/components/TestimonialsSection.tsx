@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import type { Testimonial } from "@/lib/testimonials";
+import { useLanguage } from "@/providers/LanguageProvider";
 import Image from "next/image";
+import type { Testimonial } from "@/lib/testimonials";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -16,189 +15,45 @@ type SliderItem = {
   role: string;
   location?: string;
   text: string;
+  rating?: number;
+  image?: string;
 };
 
-// ─── Fallback data ─────────────────────────────────────────────────────────────
+// ─── Avatar Fallback ──────────────────────────────────────────────────────────
 
-const defaultTestimonials: SliderItem[] = [
-  {
-    name: "Omar Sheikh",
-    role: "Adult Learner",
-    location: "United Kingdom",
-    text: "I started as a complete beginner at 35. Within 6 months I was reading the Quran fluently. The flexible scheduling made it easy to fit around my work.",
-  },
-  {
-    name: "Ahmed Hassan",
-    role: "Hifz Student",
-    location: "Australia",
-    text: "The structured Hifz program has helped me memorize 15 Juz in under a year. My tutor has been with me every step of the way. Alhamdulillah.",
-  },
-  {
-    name: "Sarah Johnson",
-    role: "Parent of two students",
-    location: "United States",
-    text: "My children have been learning for over a year. The tutors are incredibly patient. My daughter has memorized 5 Juz already — something I never thought possible.",
-  },
-  {
-    name: "Fatima Ali",
-    role: "University Student",
-    location: "Canada",
-    text: "The Tajweed course is exceptional. My tutor breaks down every rule clearly. I can already hear the difference in my recitation. Highly recommend.",
-  },
-];
+function Avatar({ name, image }: { name: string; image?: string }) {
+  if (image) {
+    return (
+      <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0 bg-gray-100">
+        <Image src={image} alt={name} width={56} height={56} className="w-full h-full object-cover" />
+      </div>
+    );
+  }
 
-// ─── Slider ───────────────────────────────────────────────────────────────────
-
-const ANGLE = 35;
-
-function TestimonialSlider({ items }: { items: SliderItem[] }) {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const boxesRef = useRef<HTMLDivElement[]>([]);
-  const rotations = useRef<number[]>([]);
-  const [active, setActive] = useState(1);
-  const isTweening = useRef(false);
-
-  useEffect(() => {
-    if (!stageRef.current) return;
-
-    gsap.set(stageRef.current, {
-      perspective: 1400,
-      transformStyle: "preserve-3d",
-    });
-
-    boxesRef.current.forEach((el, i) => {
-      const rot = (i-1) * -ANGLE;
-      rotations.current[i] = rot;
-      const distance = Math.abs(i - active);
-
-      gsap.set(el, {
-        rotationY: rot,
-        transformOrigin: "50% 50% 550px",
-        transformStyle: "preserve-3d",
-        filter: distance === 0 ? "blur(0px)" : distance === 1 ? "blur(2px)" : "blur(6px)",
-        opacity: distance === 0 ? 1 : distance === 1 ? 0.9 : 0.6,
-      });
-    });
-  }, []);
-
-  const handleSlide = (dir: "next" | "prev") => {
-    if (isTweening.current) return;
-    if (dir === "next" && active >= items.length - 1) return;
-    if (dir === "prev" && active <= 0) return;
-
-    isTweening.current = true;
-    const nextActive = dir === "next" ? active + 1 : active - 1;
-    setActive(nextActive);
-
-    boxesRef.current.forEach((el, i) => {
-      const nextRot = rotations.current[i] + (dir === "next" ? ANGLE : -ANGLE);
-      rotations.current[i] = nextRot;
-
-      const distance = Math.abs(i - nextActive);
-      const blur = distance === 0 ? 0 : distance === 1 ? 2 : 6;
-      const opacity = distance === 0 ? 1 : distance === 1 ? 0.95 : 0.6;
-
-      gsap.to(el, {
-        rotationY: nextRot,
-        ease: "elastic.out(4,2)",
-        filter: `blur(${blur}px)`,
-        opacity,
-        duration: 2,
-        z: distance === 0 ? 40 : 0,
-        onComplete:
-          i === nextActive ? () => { isTweening.current = false; } : undefined,
-      });
-    });
-  };
-
+  // Premium initials fallback
+  const initial = name.charAt(0).toUpperCase();
   return (
-    <div className="relative w-full max-w-6xl mx-auto">
-      {/* 3-D stage */}
-      <div
-        ref={stageRef}
-        className="relative h-[320px] flex items-center justify-center overflow-x-clip"
-        style={{ perspective: "1400px" }}
-      >
-        {items.map((t, i) => (
-          <div
-            key={i}
-            ref={(el) => { if (el) boxesRef.current[i] = el; }}
-            className="absolute w-[280px] md:w-[340px] rounded-2xl overflow-hidden border border-[#e5e5e5] bg-white"
-            style={{ backfaceVisibility: "hidden" }}
-          >
-            {/* Black header strip */}
-            <div className="bg-black/90 px-5 py-3 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center font-serif font-bold text-base flex-shrink-0">
-                {t.name[0]}
-              </div>
-              <div>
-                <p className="font-sans font-semibold text-sm text-white leading-tight">
-                  {t.name}
-                </p>
-                <p className="font-sans text-xs text-white/60">{t.role}</p>
-              </div>
-            </div>
+    <div className="w-14 h-14 rounded-full border-2 border-white shadow-sm flex-shrink-0 bg-gradient-to-br from-[#0f3e30] to-[#1a5c48] flex items-center justify-center text-white font-serif text-xl font-bold">
+      {initial}
+    </div>
+  );
+}
 
-            {/* Body */}
-            <div className="p-5 flex flex-col gap-3">
-              {/* Stars */}
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, s) => (
-                  <svg key={s} className="w-3.5 h-3.5 fill-black" viewBox="0 0 20 20">
-                    <path d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z" />
-                  </svg>
-                ))}
-              </div>
+// ─── Stars ────────────────────────────────────────────────────────────────────
 
-              <p className="font-sans text-sm text-gray-700 leading-relaxed">
-                &ldquo;{t.text}&rdquo;
-              </p>
-
-              {t.location && (
-                <p className="font-sans text-xs text-gray-400 mt-auto">
-                  {t.location}
-                </p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center justify-center gap-6 mt-10">
-        <button
-          onClick={() => handleSlide("prev")}
-          disabled={active === 0}
-          aria-label="Previous testimonial"
-          className="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center text-lg transition-opacity disabled:opacity-30 hover:bg-black hover:text-white"
+function Stars({ rating = 5 }: { rating?: number }) {
+  return (
+    <div className="flex gap-1">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <svg
+          key={i}
+          className={`w-4 h-4 ${i < rating ? "text-[#d9b368]" : "text-gray-200"}`}
+          fill="currentColor"
+          viewBox="0 0 20 20"
         >
-          ←
-        </button>
-
-        {/* Dot indicators */}
-        <div className="flex gap-2">
-          {items.map((_, i) => (
-            <span
-              key={i}
-              className="block rounded-full transition-all duration-300"
-              style={{
-                width: i === active ? "20px" : "6px",
-                height: "6px",
-                background: i === active ? "#000" : "#d1d5db",
-              }}
-            />
-          ))}
-        </div>
-
-        <button
-          onClick={() => handleSlide("next")}
-          disabled={active >= items.length - 1}
-          aria-label="Next testimonial"
-          className="w-10 h-10 rounded-full border border-black bg-white flex items-center justify-center text-lg transition-opacity disabled:opacity-30 hover:bg-black hover:text-white"
-        >
-          →
-        </button>
-      </div>
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+      ))}
     </div>
   );
 }
@@ -206,45 +61,82 @@ function TestimonialSlider({ items }: { items: SliderItem[] }) {
 // ─── Section ──────────────────────────────────────────────────────────────────
 
 export default function TestimonialsSection({ testimonials }: TestimonialsSectionProps) {
-  const items: SliderItem[] =
-    testimonials.length > 0
-      ? testimonials.map((t) => ({
-          name: t.author,
-          role: t.role,
-          location: t.location,
-          text: t.quote,
-        }))
-      : defaultTestimonials;
+  const { t, language } = useLanguage();
+  const isAr = language === "ar";
+  
+  const data = t.testimonials;
+  const items: SliderItem[] = (data.fallback as SliderItem[]) || testimonials.map((t) => ({
+    name: t.author,
+    role: t.role,
+    location: t.location,
+    text: t.quote,
+    rating: t.rating || 5,
+    image: t.photo
+  }));
 
   return (
-    <section className="pb-24 px-6" id="testimonials">
-      <div className="max-w-[1100px] mx-auto">
-        {/* Calligraphy image */}
-        <div className="flex items-center justify-center">
-          <Image 
-  style={{ height: "auto" }} 
-            src="/alhamdulillah.png"
-            alt="Alhamdulillah"
-            className="w-24 sm:w-40"
-            width={800}
-            height={90}
-          />
+    <section className="py-24 px-6 bg-[#fcfaf8]" id="testimonials">
+      <div className="max-w-[1200px] mx-auto">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="flex items-center justify-center mb-6">
+            <Image 
+              style={{ height: "auto" }} 
+              src="/alhamdulillah.png"
+              alt="Alhamdulillah"
+              className="w-32 sm:w-48 opacity-80"
+              width={800}
+              height={90}
+            />
+          </div>
+          
+          {data.badge && (
+            <div className="inline-block bg-[#0f3e30]/5 text-[#0f3e30] font-semibold tracking-wider uppercase text-xs px-4 py-1.5 rounded-full mb-4 font-sans">
+              {data.badge}
+            </div>
+          )}
+
+          <h2 className="font-serif text-[2.5rem] sm:text-[3.5rem] font-medium text-[#0f3e30] text-center mb-6 leading-tight">
+            {data.heading}
+          </h2>
+
+          {data.subtitle && (
+            <p className="text-gray-600 font-sans text-lg max-w-[600px] mx-auto leading-relaxed">
+              {data.subtitle}
+            </p>
+          )}
         </div>
 
-        {/* Heading */}
-        <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-black text-center mb-4">
-          Our students&apos; success stories write themselves
-        </h2>
+        {/* Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {items.map((item, idx) => (
+            <div 
+              key={idx}
+              dir={isAr ? "rtl" : "ltr"}
+              className={`bg-white rounded-3xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:border-[#d9b368]/30 transition-all duration-300 flex flex-col h-full ${isAr ? "text-right" : "text-left"}`}
+            >
+              <div className={`flex items-center gap-4 mb-6 ${isAr ? "flex-row-reverse" : ""}`}>
+                <Avatar name={item.name} image={item.image} />
+                <div>
+                  <h3 className="font-serif text-lg font-semibold text-[#0f3e30] leading-tight">
+                    {item.name}
+                  </h3>
+                  <p className="text-sm text-gray-500 font-sans mt-0.5">
+                    {item.role}{item.location ? ` • ${item.location}` : ""}
+                  </p>
+                </div>
+              </div>
 
-        {/* Ornamental divider */}
-        <div className="flex items-center justify-center gap-4 mb-4">
-          <div className="h-px w-16 bg-black/20" />
-          <div className="w-2 h-2 rotate-45 bg-black" />
-          <div className="h-px w-16 bg-black/20" />
+              <div className={`mb-4 ${isAr ? "flex justify-end" : ""}`}>
+                <Stars rating={item.rating} />
+              </div>
+
+              <p className="text-gray-600 font-sans text-sm leading-relaxed flex-grow italic">
+                "{item.text}"
+              </p>
+            </div>
+          ))}
         </div>
-
-        {/* Slider */}
-        <TestimonialSlider items={items} />
       </div>
     </section>
   );

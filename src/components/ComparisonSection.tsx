@@ -2,11 +2,8 @@
 import { useState } from "react";
 import Image from "next/image";
 
-const differentiators = [
+const differentiatorsData = [
   {
-    title: "One-on-One Instruction",
-    description:
-      "Not group classes where your progress is determined by the pace of others. Personal instruction from an educator focused entirely on you.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <circle cx="16" cy="11" r="5" stroke="currentColor" strokeWidth="1.8"/>
@@ -15,9 +12,6 @@ const differentiators = [
     ),
   },
   {
-    title: "Qualified Instructors",
-    description:
-      "Formal Islamic education credentials, teaching training, and demonstrated effectiveness with diverse learners. Not enthusiasts. Professionals.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <path d="M16 4L4 10l12 6 12-6-12-6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
@@ -27,9 +21,6 @@ const differentiators = [
     ),
   },
   {
-    title: "Measured Progress",
-    description:
-      "Monthly skill assessments, recorded feedback analysis, and documented milestones. You know exactly where you are.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <path d="M4 24l6-8 5 5 5-10 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
@@ -38,9 +29,6 @@ const differentiators = [
     ),
   },
   {
-    title: "Transparent Costs",
-    description:
-      "Full pricing disclosed before any commitment. No hidden tiers. No overage charges. No surprises.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.8"/>
@@ -50,9 +38,6 @@ const differentiators = [
     ),
   },
   {
-    title: "Honest Timelines",
-    description:
-      "We estimate conservatively. Students typically progress faster than our projections — which is better than the reverse.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.8"/>
@@ -61,9 +46,6 @@ const differentiators = [
     ),
   },
   {
-    title: "Accountability Infrastructure",
-    description:
-      "Daily homework, recording submissions, check-ins, and retention verification. Not motivational content. Structural support.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
         <path d="M6 16l6 6L26 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -72,8 +54,16 @@ const differentiators = [
   },
 ];
 
+import { useLanguage } from "@/providers/LanguageProvider";
+
 function ComparisonSection() {
   const [hovered, setHovered] = useState<number | null>(null);
+  const { t, language } = useLanguage();
+
+  const differentiators = t.comparison.items.map((item, i) => ({
+    ...item,
+    icon: differentiatorsData[i].icon
+  }));
 
   return (
     <section className="py-28 px-6">
@@ -92,11 +82,10 @@ function ComparisonSection() {
             />
           </div>
           <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-black mb-5">
-            What makes us different
+            {t.comparison.title}
           </h2>
           <p className="text-gray-500 text-lg max-w-[520px] mx-auto leading-relaxed">
-            Every element of how we operate is designed around one outcome — your genuine
-            progress, measured and verified.
+            {t.comparison.subtitle}
           </p>
         </div>
 
@@ -109,17 +98,18 @@ function ComparisonSection() {
                 key={i}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
+                dir={language === "ar" ? "rtl" : "ltr"}
                 className={`rounded-2xl p-7 flex flex-col gap-4 cursor-default border transition-all duration-200 ${
                   isActive
                     ? "bg-black border-black shadow-2xl -translate-y-1"
                     : "bg-white border-[#ebebeb]"
-                }`}
+                } ${language === 'ar' ? 'text-right' : ''}`}
               >
                 {/* Icon circle */}
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
                     isActive ? "bg-white/10" : "bg-[#f5f5f5]"
-                  }`}
+                  } ${language === 'ar' ? 'mr-0 ml-auto' : ''}`}
                 >
                   <span className={isActive ? "text-white" : "text-black"}>
                     {item.icon}

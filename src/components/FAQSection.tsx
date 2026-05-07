@@ -1,41 +1,11 @@
 "use client";
 import { useState } from "react";
 
-const faqs = [
-  {
-    question: "Will I be pressured to enrol?",
-    answer:
-      "No. Our assessment calls are genuinely informational. If we are not the right fit, we will tell you that. Enrolment only makes sense when both sides are confident it will work.",
-  },
-  {
-    question: "Is the assessment call really free with no obligation?",
-    answer:
-      "Yes. No payment. No follow-up pressure. The conversation is designed to give you clarity, not to close a sale.",
-  },
-  {
-    question: "What if I am at an advanced level?",
-    answer:
-      "Tell us during the assessment. We discuss advanced programme options, specialist Tajweed or Hifz tracks, and combination pathways for experienced learners.",
-  },
-  {
-    question: "Can I contact outside business hours?",
-    answer:
-      "Email and WhatsApp messages can be sent at any time. We respond during business hours. Assessment call bookings are available 24/7 through our scheduling system.",
-  },
-  {
-    question: "How is my personal data handled?",
-    answer:
-      "We collect only what is necessary to arrange and deliver your programme. We do not sell or share data. We comply with applicable data protection regulations for all countries we operate in.",
-  },
-  {
-    question: "What if I have accessibility requirements?",
-    answer:
-      "Tell us before or during the assessment call. We accommodate a range of requirements within our technical and instructional capabilities and will be direct about what is and is not feasible.",
-  },
-];
+import { useLanguage } from "@/providers/LanguageProvider";
 
 function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const { t, language } = useLanguage();
 
   return (
     <section className="py-20 px-6" id="faqs">
@@ -44,20 +14,21 @@ function FAQSection() {
         {/* Header */}
         <div className="text-center mb-14">
           <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-black">
-            Frequently asked questions
+            {t.faq.heading}
           </h2>
         </div>
 
         {/* Items */}
         <div className="flex flex-col gap-3">
-          {faqs.map((faq, i) => {
+          {t.faq.items.map((faq, i) => {
             const isOpen = openIndex === i;
             return (
               <div key={i}>
                 {/* Question row — pill shape like Teachable */}
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-4 bg-[#f5f5f5] hover:bg-[#efefef] transition-colors rounded-full px-6 py-4 text-left"
+                  dir={language === "ar" ? "rtl" : "ltr"}
+                  className={`w-full flex items-center justify-between gap-4 bg-[#f5f5f5] hover:bg-[#efefef] transition-colors rounded-full px-6 py-4 ${language === 'ar' ? 'text-right' : 'text-left'}`}
                 >
                   <span className="font-sans text-sm font-medium text-black">
                     {faq.question}
@@ -93,7 +64,10 @@ function FAQSection() {
                     isOpen ? "max-h-60 opacity-100" : "max-h-0 opacity-0"
                   }`}
                 >
-                  <p className="font-sans text-sm text-gray-600 leading-relaxed px-6 pt-4 pb-2">
+                  <p 
+                    dir={language === "ar" ? "rtl" : "ltr"}
+                    className={`font-sans text-sm text-gray-600 leading-relaxed px-6 pt-4 pb-2 ${language === 'ar' ? 'text-right' : ''}`}
+                  >
                     {faq.answer}
                   </p>
                 </div>

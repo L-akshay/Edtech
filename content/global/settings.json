@@ -1,9 +1,10 @@
 {
   "navigation": [
     { "label": "Courses", "href": "/courses" },
-    { "label": "How It Works", "href": "/#howitworks" },
+    { "label": "How It Works", "href": "/how-it-works" },
+    { "label": "Plug and Play", "href": "/plug-and-play" },
     { "label": "Features", "href": "/#features" },
-    { "label": "Pricing", "href": "/#pricing" },
+    { "label": "Pricing", "href": "/pricing" },
     { "label": "FAQ", "href": "/#faqs" }
   ],
   "footer": {

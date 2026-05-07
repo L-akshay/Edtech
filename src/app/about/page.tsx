@@ -5,70 +5,7 @@ import FooterSection from "@/components/FooterSection"
 import Image from "next/image";
 import Link from "next/link";
 
-const values = [
-  {
-    title: "Expertise Over Convenience",
-    body: "We will not simplify instruction to make teaching easier. Proper Quranic education has depth. Technology helps us deliver that depth without geographic constraint — it does not replace it.",
-  },
-  {
-    title: "Transparency Over Claims",
-    body: "Our instructor qualifications are verifiable. Our programme timelines are realistic. Our pricing is disclosed before commitment. Trust is built through accuracy, not marketing language.",
-  },
-  {
-    title: "Accountability Over Motivation",
-    body: "Consistent progress requires structure, not inspiration. We provide recorded feedback, monthly assessments, and regular check-ins. Motivation is your business. Accountability is ours.",
-  },
-  {
-    title: "Genuine Competence",
-    body: "Success means demonstrable skill: actual reading ability, verifiable retention, real understanding. Not completion certificates, not course hours — measurable competence.",
-  },
-  {
-    title: "Individual Adaptation",
-    body: "No single method works for every learner. Your programme adapts to your learning style, schedule, and goals — not the other way around.",
-  },
-  {
-    title: "Accessibility",
-    body: "Quranic learning is not for the privileged few with optimal circumstances. We remove artificial barriers while maintaining educational rigour.",
-  },
-]
-
-const approach = [
-  {
-    title: "Structured Curriculum",
-    body: "Learning is progression through defined skill levels, each building on previous mastery. This structure prevents the gaps that appear when learners jump ahead or skip foundational mechanics. It also makes progress visible — both to the student and instructor.",
-  },
-  {
-    title: "Diagnosis Before Instruction",
-    body: "Every programme begins with a genuine assessment. Not a placement quiz — an actual conversation and skill evaluation that identifies where you are, what specific gaps exist, and what approach will address them.",
-  },
-  {
-    title: "Corrective Feedback Loops",
-    body: "Students submit daily practice recordings. Instructors analyse them and provide specific, actionable correction. This creates accountability between sessions and allows errors to be caught before they become habits.",
-  },
-  {
-    title: "Retention-First Memorisation",
-    body: "For Hifz students, volume of memorisation is meaningless without retention. Our review protocols are designed to move content into long-term memory through spaced repetition. Students who follow the system retain what they memorise.",
-  },
-  {
-    title: "Community Connection",
-    body: "Learning in isolation is harder than learning with peers facing similar challenges. We facilitate connection among students at similar stages for shared accountability, motivation, and practical benefit.",
-  },
-]
-
-const storyParagraphs = [
-  {
-    label: "The Problem",
-    text: "Learn Quran Online grew from a specific frustration: serious, committed adults who wanted to learn the Quran were being failed by the options available to them. Apps offered gamified stimulation without correction. Group classes moved at the pace of the median student, not the individual. Local instructors were often excellent reciters but had little formal training in how to teach — which are different skills.",
-  },
-  {
-    label: "The Insight",
-    text: "The barriers were real. But they were also solvable. Online instruction, handled correctly, removes the geography constraint entirely. Personalised curriculum design removes the generic-pace constraint. Careful instructor selection and training removes the expertise gap.",
-  },
-  {
-    label: "The Result",
-    text: "That is what Learn Quran Online is: a structured, accountable, personalised learning environment for adults and children who take Quranic education seriously and want results proportional to their effort.",
-  },
-]
+import { useLanguage } from "@/providers/LanguageProvider";
 
 // ── Animation helpers ─────────────────────────────────────────────────────
 function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -95,12 +32,13 @@ function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 // ── Story section ─────────────────────────────────────────────────────────
 function StorySection() {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col gap-16">
       {/* Story paragraphs with timeline */}
       <div className="relative flex flex-col gap-0">
         <div className="absolute left-[18px] top-0 bottom-0 w-[1px] bg-[#e5e5e5]" />
-        {storyParagraphs.map((p, i) => (
+        {t.about.storyParagraphs.map((p, i) => (
           <FadeIn key={i} delay={i * 120}>
             <div className="flex gap-8 pb-12 last:pb-0">
               <div className="relative flex-shrink-0 w-9 flex flex-col items-center">
@@ -150,6 +88,7 @@ function ValuesGrid({ values }: { values: { title: string; body: string }[] }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────
 export default function AboutPage() {
+  const { t } = useLanguage();
   return (
     <div
       className="w-full min-h-screen"
@@ -171,13 +110,11 @@ export default function AboutPage() {
             <Image 
   style={{ height: "auto" }}  src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
-          <h1 className="font-serif text-[2.6rem] sm:text-[3.6rem] font-normal text-black leading-tight mb-7">
-            Teaching the Quran<br />With Purpose
+          <h1 className="font-serif text-[2.6rem] sm:text-[3.6rem] font-normal text-black leading-tight mb-7 whitespace-pre-wrap">
+            {t.about.title}
           </h1>
           <p className="text-gray-500 text-lg leading-relaxed max-w-[700px] mx-auto">
-            We do not teach recitation as performance. We teach Quranic learning as a long-term
-            discipline — one that requires structure, qualified guidance, and honest accountability
-            at every stage.
+            {t.about.subtitle}
           </p>
 
           <div className="mt-14">
@@ -193,7 +130,7 @@ export default function AboutPage() {
           {/* ── Our Story ─────────────────────────────────────────────── */}
           <section className="py-20">
             <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-10">
-              Our Story
+              {t.about.storyHeading}
             </p>
             <StorySection />
           </section>
@@ -204,11 +141,10 @@ export default function AboutPage() {
             <div className="flex flex-col md:flex-row gap-10 md:gap-14 items-center">
               <div className="flex-1">
                 <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-6">
-                  Our Mission
+                  {t.about.missionHeading}
                 </p>
                 <p className="font-serif text-[1.7rem] sm:text-[2.2rem] font-normal text-black leading-snug">
-                  To make serious, properly-taught Quranic education accessible to committed learners
-                  regardless of where they live, how much time they have, or what level they are starting from.
+                  {t.about.missionText}
                 </p>
               </div>
 
@@ -222,9 +158,9 @@ export default function AboutPage() {
           {/* ── Values ────────────────────────────────────────────────── */}
           <section className="py-10">
             <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-12">
-              What We Value
+              {t.about.valuesHeading}
             </p>
-            <ValuesGrid values={values} />
+            <ValuesGrid values={t.about.values} />
 
             <div className="mt-12 flex items-center justify-center">
               <FadeIn>  
@@ -237,7 +173,7 @@ export default function AboutPage() {
           {/* ── Teaching Approach ─────────────────────────────────────── */}
           <section className="py-20">
             <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-12">
-              Our Teaching Approach
+              {t.about.approachHeading}
             </p>
 
             <div className="py-10 flex justify-center">
@@ -248,7 +184,7 @@ export default function AboutPage() {
             </div>
 
             <div className="flex flex-col gap-10">
-              {approach.map((a, i) => (
+              {t.about.approach.map((a, i) => (
                 <div key={i} className="flex gap-6 items-start">
                   <div className="relative z-10 flex-shrink-0">
                     <div
@@ -286,19 +222,14 @@ export default function AboutPage() {
 
               <div className="flex-1">
                 <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-6">
-                  Our Instructor Standards
+                  {t.about.standardsHeading}
                 </p>
                 <div className="space-y-5 text-gray-600 text-sm leading-[1.85]">
                   <p>
-                    Instructors are selected against specific criteria. Recitation ability is necessary but
-                    insufficient. We look for formal academic background in Quranic sciences, evidence of
-                    effective teaching across different learner types, clear communication ability, professional
-                    conduct, and alignment with our student-first values.
+                    {t.about.standardsText1}
                   </p>
                   <p>
-                    Every instructor has formal training. Every instructor participates in ongoing quality review.
-                    If an instructor-student match is not working, we adjust — learning effectiveness takes
-                    precedence over continuity for its own sake.
+                    {t.about.standardsText2}
                   </p>
                 </div>
               </div>
@@ -311,15 +242,13 @@ export default function AboutPage() {
             <div className="flex flex-col md:flex-row gap-10 md:gap-14 items-center">
               <div className="flex-1">
                 <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-6">
-                  Our Commitment to Students
+                  {t.about.commitmentHeading}
                 </p>
                 <p className="font-serif text-[1.5rem] sm:text-[1.9rem] font-normal text-black leading-snug mb-6">
-                  Honest feedback is part of what you are paying for.
+                  {t.about.commitmentTitle}
                 </p>
                 <p className="text-gray-500 text-sm leading-relaxed max-w-[600px]">
-                  We will tell you what your realistic timeline looks like. We will tell you when progress is
-                  slower than expected and why. We will tell you if your goals require more commitment than you
-                  are currently giving. The alternative is polite underperformance, and that serves no one.
+                  {t.about.commitmentBody}
                 </p>
               </div>
 
@@ -345,14 +274,13 @@ export default function AboutPage() {
         />
         <div className="relative max-w-[700px] mx-auto text-center">
           <h2 className="font-serif text-[2.5rem] sm:text-[3.5rem] font-normal text-black leading-tight mb-6">
-            Your journey with the Quran starts here. Let&apos;s begin.
+            {t.about.bottomCtaTitle}
           </h2>
           <p className="text-gray-400 text-lg font-sans mb-10">
-            Join thousands of students worldwide who are learning Quran online
-            with certified tutors. Your first session is free.
+            {t.about.bottomCtaSubtitle}
           </p>
           <Link href="/#contact-cta" className="btn-accent text-base px-10 py-4">
-            Start Free Trial
+            {t.nav.startTrial}
           </Link>
         </div>
       </section>

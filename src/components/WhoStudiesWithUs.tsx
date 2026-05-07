@@ -2,35 +2,18 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-const students = [
-  {
-    num: "01",
-    text: "Working professionals in the UK, USA, Canada, and Australia who want structured learning around demanding schedules",
-  },
-  {
-    num: "02",
-    text: "Parents wanting their children to develop genuine love for the Quran, not just attendance habits",
-  },
-  {
-    num: "03",
-    text: "Converts to Islam seeking foundational Islamic education from qualified, accessible instructors",
-  },
-  {
-    num: "04",
-    text: "Lifelong learners returning to the Quran after years away, wanting to rebuild on a correct foundation",
-  },
-  {
-    num: "05",
-    text: "Intermediate readers who have noticed pronunciation errors and want systematic Tajweed correction",
-  },
-  {
-    num: "06",
-    text: "Committed students pursuing full Hifz with verified retention rather than rushed completion",
-  },
-];
+
+
+import { useLanguage } from "@/providers/LanguageProvider";
 
 export default function WhoStudiesWithUs() {
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const { t, language } = useLanguage();
+
+  const students = t.whoStudies.items.map((text, i) => ({
+    num: `0${i + 1}`,
+    text
+  }));
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -71,11 +54,10 @@ export default function WhoStudiesWithUs() {
 
         {/* === MAIN CONTENT === */}
         <div className="flex-1 min-w-0">
-          {/* Header */}
           <div className="mb-14 text-center">
             <h2 className="text-4xl font-normal text-black md:text-5xl">
-              Who Studies{" "}
-              <em className="italic text-black/70">With Us</em>
+              {t.whoStudies.title1}{" "}
+              <em className="italic text-black/70">{t.whoStudies.title2}</em>
             </h2>
 
             {/* Ornamental divider */}
@@ -102,7 +84,8 @@ export default function WhoStudiesWithUs() {
                 key={s.num}
                 ref={(el) => { itemRefs.current[i] = el; }}
                 data-delay={i * 100}
-                className="group flex items-start gap-6 border-b border-black/[0.07] py-5 last:border-none"
+                dir={language === "ar" ? "rtl" : "ltr"}
+                className={`group flex items-start gap-6 border-b border-black/[0.07] py-5 last:border-none ${language === 'ar' ? 'text-right' : ''}`}
                 style={{
                   opacity: 0,
                   transform: "translateY(24px)",

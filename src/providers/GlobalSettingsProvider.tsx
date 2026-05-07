@@ -27,7 +27,7 @@ export function useGlobalSettings(): GlobalSettings {
         { label: "Courses", href: "/courses" },
         { label: "How it works", href: "/#howitworks" },
         { label: "Features", href: "#features" },
-        { label: "Pricing", href: "#pricing" },
+        { label: "Pricing", href: "/pricing" },
         { label: "FAQ", href: "#faqs" },
       ],
       footer: {

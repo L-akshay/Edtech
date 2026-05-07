@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import type { HeroContent } from "@/lib/home";
+import { useLanguage } from "@/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 
 function HeroSection({ content }: { content: HeroContent }) {
-  const headline = content.headline ?? "Learn Quran from the\nComfort of Your Home";
-  const subheadline =
-    content.subheadline ??
-    "Connect with certified Quran tutors for live, one-on-one sessions. Tajweed, reading, and memorization — for every age and level.";
+  const { t, language } = useLanguage();
+  const headline = t.hero.headline;
+  const subheadline = t.hero.subheadline;
 
   const [enrollFor, setEnrollFor] = useState<"myself" | "child">("myself");
 
@@ -58,13 +58,18 @@ function HeroSection({ content }: { content: HeroContent }) {
             {/* Pill row */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-full overflow-hidden shadow-xl w-full max-w-[560px]">
 
-              {/* Label */}
-              <span className="px-5 py-4 text-sm font-semibold text-gray-500 whitespace-nowrap border-b sm:border-b-0 sm:border-r border-gray-200 text-center sm:text-left">
-                I Want To Enroll For?
+              <span 
+                dir={language === "ar" ? "rtl" : "ltr"}
+                className={`px-5 py-4 text-sm font-semibold text-gray-500 whitespace-nowrap border-b sm:border-b-0 sm:border-r border-gray-200 text-center ${language === 'ar' ? 'text-right' : 'sm:text-left'}`}
+              >
+                {t.hero.enrollFor}
               </span>
 
               {/* Radio options */}
-              <div className="flex items-center justify-center gap-6 px-5 py-4 flex-1">
+              <div 
+                dir={language === "ar" ? "rtl" : "ltr"}
+                className="flex items-center justify-center gap-6 px-5 py-4 flex-1"
+              >
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
@@ -74,7 +79,7 @@ function HeroSection({ content }: { content: HeroContent }) {
                     onChange={() => setEnrollFor("myself")}
                     className="w-4 h-4 accent-black cursor-pointer"
                   />
-                  <span className="text-sm font-medium text-gray-700">My Self</span>
+                  <span className="text-sm font-medium text-gray-700">{t.hero.mySelf}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -85,7 +90,7 @@ function HeroSection({ content }: { content: HeroContent }) {
                     onChange={() => setEnrollFor("child")}
                     className="w-4 h-4 accent-black cursor-pointer"
                   />
-                  <span className="text-sm font-medium text-gray-700">My Child</span>
+                  <span className="text-sm font-medium text-gray-700">{t.hero.myChild}</span>
                 </label>
               </div>
 
@@ -94,13 +99,13 @@ function HeroSection({ content }: { content: HeroContent }) {
                 href={`/#contact-cta?for=${enrollFor}`}
                 className="bg-black text-white text-sm font-bold px-8 py-4 hover:bg-black/80 transition-colors whitespace-nowrap text-center sm:rounded-r-full"
               >
-                Start Now
+                {t.hero.startNow}
               </Link>
             </div>
 
             {/* Trust line */}
             <p className="text-white/50 text-xs">
-              Our well trained Quran tutors will impress you — guaranteed!
+              {t.hero.trustLine}
             </p>
           </div>
 

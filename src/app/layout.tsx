@@ -4,6 +4,7 @@ import { Playfair_Display, Inter } from "next/font/google"
 import { getGlobalSettings } from "@/lib/global"
 import { GlobalSettingsProvider } from "@/providers/GlobalSettingsProvider"
 import LenisProvider from "@/providers/LenisProvider"
+import { LanguageProvider } from "@/providers/LanguageProvider"
 import "./globals.css"
 
 const playfair = Playfair_Display({
@@ -38,15 +39,17 @@ export default function RootLayout({
 }>) {
   const globalSettings = getGlobalSettings()
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
         className={`${playfair.variable} ${inter.variable} antialiased`}
         style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
       >
         <GlobalSettingsProvider settings={globalSettings}>
-          <LenisProvider>
-            {children}
-          </LenisProvider>
+          <LanguageProvider>
+            <LenisProvider>
+              {children}
+            </LenisProvider>
+          </LanguageProvider>
         </GlobalSettingsProvider>
       </body>
     </html>

@@ -3,14 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Divider } from "./Divider";
 
-const steps = [
+const stepsData = [
   {
-    number: "01",
-    title: "Assessment Call",
-    label: "Free · 20–30 min",
-    description:
-      "A free 20–30 minute conversation covering your goals, prior experience, schedule, and learning preferences. This informs programme design and instructor matching.",
-    image: "/how-it-works/assessment.png",   // ← replace with your actual image paths
+    image: "/how-it-works/assessment.png",
     imageAlt: "A tutor on a video call",
     icon: (
       <svg viewBox="0 0 28 28" fill="none" className="w-5 h-5" xmlns="http://www.w3.org/2000/svg">
@@ -20,11 +15,6 @@ const steps = [
     ),
   },
   {
-    number: "02",
-    title: "Programme Design",
-    label: "Personalised",
-    description:
-      "Based on the assessment, we outline your specific curriculum, session frequency, focus areas, and realistic timeline. Nothing generic — built around your actual situation.",
     image: "/how-it-works/programme.png",
     imageAlt: "A personalised curriculum plan",
     icon: (
@@ -35,11 +25,6 @@ const steps = [
     ),
   },
   {
-    number: "03",
-    title: "Instructor Matching",
-    label: "Certified · Ijazah",
-    description:
-      "You are paired with an instructor whose teaching approach fits your learning style and whose expertise aligns with your programme goals. You can request a change at any time.",
     image: "/how-it-works/instructor.png",
     imageAlt: "A certified Quran instructor",
     icon: (
@@ -50,11 +35,6 @@ const steps = [
     ),
   },
   {
-    number: "04",
-    title: "Structured Sessions",
-    label: "One-on-One · Live",
-    description:
-      "Regular one-on-one sessions progress through clearly defined curriculum milestones. Each session builds on the last. No filler, no repetition without purpose.",
     image: "/how-it-works/sessions.png",
     imageAlt: "A live one-on-one learning session",
     icon: (
@@ -66,11 +46,6 @@ const steps = [
     ),
   },
   {
-    number: "05",
-    title: "Between-Session Support",
-    label: "Daily Practice",
-    description:
-      "Daily practice assignments, recorded submission feedback, and written guidance keep you progressing between formal sessions. Learning does not stop when the call ends.",
     image: "/how-it-works/support.png",
     imageAlt: "Practice materials and feedback",
     icon: (
@@ -80,11 +55,6 @@ const steps = [
     ),
   },
   {
-    number: "06",
-    title: "Monthly Assessment",
-    label: "Every 4 Weeks",
-    description:
-      "Formal skill checks every four weeks identify gaps, confirm advancement, and adjust pacing where needed. Progress is measured, not assumed.",
     image: "/how-it-works/assessment-monthly.png",
     imageAlt: "A monthly progress chart",
     icon: (
@@ -95,11 +65,6 @@ const steps = [
     ),
   },
   {
-    number: "07",
-    title: "Ongoing Accountability",
-    label: "Long-Term",
-    description:
-      "For longer programmes, regular check-ins, retention verification, and community connection maintain momentum across months and years. The structure does not disappear after the first few weeks.",
     image: "/how-it-works/accountability.png",
     imageAlt: "Long-term progress and community",
     icon: (
@@ -150,7 +115,7 @@ function StepRow({
   index,
   onVisible,
 }: {
-  step: (typeof steps)[0];
+  step: any;
   index: number;
   onVisible: (i: number) => void;
 }) {
@@ -233,16 +198,18 @@ function StepCard({
   step,
   align,
 }: {
-  step: (typeof steps)[0];
+  step: any;
   align: "left" | "right";
 }) {
+  const { language } = useLanguage();
   return (
     <div
+      dir={language === "ar" ? "rtl" : "ltr"}
       className={`bg-white border border-[#ebebeb] rounded-2xl p-6 w-full max-w-[380px] ${
         align === "right" ? "ml-auto" : "mr-auto"
-      }`}
+      } ${language === 'ar' ? 'text-right' : ''}`}
     >
-      <div className="flex items-center gap-3 mb-3">
+      <div className={`flex items-center gap-3 mb-3 ${language === 'ar' ? 'flex-row-reverse' : ''}`}>
         <span className="text-xs font-bold tracking-widest text-gray-300 uppercase">
           {step.number}
         </span>
@@ -292,11 +259,20 @@ function VerticalTimeline() {
   );
 }
 
+import { useLanguage } from "@/providers/LanguageProvider";
+
 // ── Section ───────────────────────────────────────────────────────────────────
 export default function HowItWorks() {
   const [, setActiveCount] = useState(0);
   const handleVisible = (i: number) =>
     setActiveCount((prev) => Math.max(prev, i + 1));
+  const { t } = useLanguage();
+
+  const steps = t.howItWorks.steps.map((step, i) => ({
+    ...step,
+    number: `0${i + 1}`,
+    ...stepsData[i]
+  }));
 
   return (
     <section className="py-10 px-6" id="howitworks">
@@ -308,12 +284,11 @@ export default function HowItWorks() {
   style={{ height: "auto" }}  src="/bismillah.png" alt="Bismillah" className="w-64 sm:w-80" width={320} height={80} />
           </div>
           <h2 className="font-serif text-[2.4rem] sm:text-[3.2rem] font-normal text-black mb-5 leading-tight">
-            How the process works
+            {t.howItWorks.title}
           </h2>
           <Divider/>
           <p className="text-gray-500 text-lg max-w-[520px] mx-auto leading-relaxed">
-            From your first conversation to long-term accountability — every step is
-            deliberate, structured, and built around you.
+            {t.howItWorks.subtitle}
           </p>
         </div>
 

@@ -178,7 +178,7 @@ export default function CoursesPage() {
             timeline, skill milestones, and a teaching methodology tailored to its objectives.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/#pricing" className="btn-accent text-base px-10 py-4">
+            <Link href="/pricing" className="btn-accent text-base px-10 py-4">
               Start Free Trial
             </Link>
             <Link href="/#contact-cta" className="btn-outline text-base px-10 py-4">

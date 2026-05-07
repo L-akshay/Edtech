@@ -2,7 +2,10 @@
 import { useState } from "react";
 import Image from "next/image";
 
+import { useLanguage } from "@/providers/LanguageProvider";
+
 function FinalCTASection() {
+  const { t, language } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -27,13 +30,16 @@ function FinalCTASection() {
         <div className="flex flex-col lg:flex-row gap-16 items-start">
 
           {/* Left — copy */}
-          <div className="lg:w-[42%] flex-shrink-0">
+          <div 
+            dir={language === "ar" ? "rtl" : "ltr"}
+            className={`lg:w-[42%] flex-shrink-0 ${language === 'ar' ? 'text-right' : ''}`}
+          >
             <p className="text-xs font-semibold tracking-widest text-gray-500 uppercase mb-5">
-              Get in Touch
+              {t.contactCta.badge}
             </p>
-            <div className="flex">
+            <div className={`flex ${language === 'ar' ? 'justify-end' : ''}`}>
             <Image 
-  style={{ height: "auto" }} 
+              style={{ height: "auto" }} 
               src="/bismillah.png"
               alt="Bismillah"
               className="w-64 sm:w-70 brightness-0 invert opacity-90 h-auto"
@@ -42,21 +48,20 @@ function FinalCTASection() {
             />
           </div>
             <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-white leading-tight mb-6">
-              Your journey with the Quran starts here.
+              {t.contactCta.heading}
             </h2>
             <p className="text-gray-400 text-base leading-relaxed mb-8">
-              Have a question about a programme, your schedule, or whether we are the right fit?
-              Send us a message and we will respond within 24 hours.
+              {t.contactCta.subheading}
             </p>
 
             {/* Trust signals */}
             <div className="flex flex-col gap-3">
               {[
-                "No automated responses — a real person replies",
-                "Assessment calls scheduled within 2 business days",
-                "No obligation to enrol after enquiring",
+                t.contactCta.trust1,
+                t.contactCta.trust2,
+                t.contactCta.trust3,
               ].map((item, i) => (
-                <div key={i} className="flex items-start gap-3">
+                <div key={i} className={`flex items-start gap-3 ${language === 'ar' ? 'flex-row-reverse' : ''}`}>
                   <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#d4f000] flex-shrink-0" />
                   <p className="text-sm text-gray-400 leading-relaxed">{item}</p>
                 </div>
@@ -73,64 +78,65 @@ function FinalCTASection() {
                     <path d="M4 10l4 4 8-8" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </div>
-                <h3 className="font-serif text-xl font-normal text-white">Message sent</h3>
+                <h3 className="font-serif text-xl font-normal text-white">{t.contactCta.successTitle}</h3>
                 <p className="text-sm text-gray-400 max-w-[300px] leading-relaxed">
-                  Your email client should have opened. We will get back to you within 24 hours.
+                  {t.contactCta.successMsg}
                 </p>
                 <button
                   onClick={() => { setSubmitted(false); setName(""); setEmail(""); setMessage(""); }}
                   className="mt-2 text-xs text-gray-500 hover:text-white transition-colors underline"
                 >
-                  Send another message
+                  {t.contactCta.sendAnother}
                 </button>
               </div>
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="border border-white/10 rounded-2xl p-8 flex flex-col gap-5"
+                dir={language === "ar" ? "rtl" : "ltr"}
+                className={`border border-white/10 rounded-2xl p-8 flex flex-col gap-5 ${language === 'ar' ? 'text-right' : ''}`}
               >
                 {/* Name */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                    Your Name
+                    {t.contactCta.labelName}
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Ahmed Hassan"
+                    placeholder={t.contactCta.phName}
                     required
-                    className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors"
+                    className={`bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors ${language === 'ar' ? 'text-right' : ''}`}
                   />
                 </div>
 
                 {/* Email */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                    Email Address
+                    {t.contactCta.labelEmail}
                   </label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder={t.contactCta.phEmail}
                     required
-                    className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors"
+                    className={`bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors ${language === 'ar' ? 'text-right' : ''}`}
                   />
                 </div>
 
                 {/* Message */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                    Your Question or Message
+                    {t.contactCta.labelMsg}
                   </label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Tell us about your goals, current level, or any questions you have..."
+                    placeholder={t.contactCta.phMsg}
                     required
                     rows={4}
-                    className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors resize-none"
+                    className={`bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-white/30 transition-colors resize-none ${language === 'ar' ? 'text-right' : ''}`}
                   />
                 </div>
 
@@ -138,11 +144,11 @@ function FinalCTASection() {
                   type="submit"
                   className="btn-accent text-sm py-3.5 rounded-full font-semibold mt-1"
                 >
-                  Send Message
+                  {t.contactCta.btnSubmit}
                 </button>
 
                 <p className="text-xs text-gray-600 text-center">
-                  We respond within 24 hours. No spam, no pressure.
+                  {t.contactCta.footerText}
                 </p>
               </form>
             )}

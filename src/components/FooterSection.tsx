@@ -1,43 +1,49 @@
+"use client";
 import Link from "next/link";
-
-const footerLinks = {
-  Learn: [
-    { label: "Quran Reading", href: "#courses" },
-    { label: "Tajweed Rules", href: "#courses" },
-    { label: "Quran Memorization", href: "#courses" },
-    { label: "Islamic Studies", href: "#courses" },
-  ],
-  Company: [
-    { label: "About Us", href: "/about" },
-    { label: "Contact Us", href: "/contact" },
-    { label: "Pricing", href: "#pricing" },
-  ],
-  Support: [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Use", href: "/terms" },
-    { label: "FAQ", href: "#faqs" },
-  ],
-};
+import { useLanguage } from "@/providers/LanguageProvider";
 
 function FooterSection() {
+  const { t } = useLanguage();
+
+  const footerLinks = {
+    [t.footer.learn]: [
+      { label: t.footer.quranReading, href: "/courses/quran-reading" },
+      { label: t.footer.tajweedRules, href: "/courses/tajweed" },
+      { label: t.footer.quranMemorization, href: "/courses/quran-memorization" },
+      { label: t.footer.islamicStudies, href: "/courses/language-courses" },
+    ],
+    [t.footer.company]: [
+      { label: t.footer.aboutUs, href: "/about" },
+      { label: t.footer.contactUs, href: "/contact" },
+      { label: t.footer.pricing, href: "/pricing" },
+    ],
+    [t.footer.support]: [
+      { label: t.footer.privacyPolicy, href: "/privacy" },
+      { label: t.footer.termsOfUse, href: "/terms" },
+      { label: t.footer.faq, href: "#faqs" },
+    ],
+  };
+
   return (
     <footer className="bg-black text-white">
       <div className="max-w-[1200px] mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        <div 
+          className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10"
+          dir={useLanguage().language === "ar" ? "rtl" : "ltr"}
+        >
           {/* Brand */}
-          <div className="flex flex-col gap-4">
+          <div className={`flex flex-col gap-4 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
             <span className="font-serif text-xl font-bold">
-              Learn Quran Online
+              {t.nav.logo}
             </span>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Certified online Quran tutors for students of all ages and levels,
-              available worldwide.
+              {t.footer.description}
             </p>
           </div>
 
           {/* Links */}
           {Object.entries(footerLinks).map(([group, links]) => (
-            <div key={group} className="flex flex-col gap-3">
+            <div key={group} className={`flex flex-col gap-3 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
               <span className="text-sm font-semibold text-white">{group}</span>
               {links.map((link) => (
                 <Link
@@ -51,20 +57,6 @@ function FooterSection() {
             </div>
           ))}
         </div>
-
-        {/* <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500 font-sans">
-            © 2026 Learn Quran Online. All rights reserved.
-          </p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="text-xs text-gray-500 hover:text-white transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="text-xs text-gray-500 hover:text-white transition-colors">
-              Terms of Use
-            </Link>
-          </div>
-        </div> */}
 
       </div>
     </footer>

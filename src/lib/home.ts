@@ -48,7 +48,7 @@ const defaultHome: HomePageContent = {
   hero: {
     headline: "Learn Quran from the\nComfort of Your Home",
     subheadline: "Connect with certified Quran tutors for live, one-on-one sessions. Tajweed, reading, and memorization — for every age and level.",
-    ctas: [{ text: "Start Free Trial", link: "#pricing" }],
+    ctas: [{ text: "Start Free Trial", link: "/pricing" }],
   },
   socialProof: { heading: "", subtext: "", logos: [] },
   features: { sectionHeading: "", cards: [] },

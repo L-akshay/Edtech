@@ -36,9 +36,10 @@ export interface GlobalSettings {
 const defaultGlobal: GlobalSettings = {
   navigation: [
     { label: "Courses", href: "/courses" },
-    { label: "How it works", href: "/#howitworks" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "Plug and Play", href: "/plug-and-play" },
     { label: "Features", href: "/#features" },
-    { label: "Pricing", href: "/#pricing" },
+    { label: "Pricing", href: "/pricing" },
     { label: "FAQ", href: "/#faqs" },
   ],
   footer: {

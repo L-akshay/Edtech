@@ -5,75 +5,7 @@ import FooterSection from "@/components/FooterSection";
 import Image from "next/image";
 import Link from "next/link";
 
-const contactFaqs = [
-  {
-    question: "Will I be pressured to enrol?",
-    answer:
-      "No. Our assessment calls are genuinely informational. If we are not the right fit, we will tell you that. Enrolment only makes sense when both sides are confident it will work.",
-  },
-  {
-    question: "Is the assessment call really free with no obligation?",
-    answer:
-      "Yes. No payment. No follow-up pressure. The conversation is designed to give you clarity, not to close a sale.",
-  },
-  {
-    question: "What if I am at an advanced level?",
-    answer:
-      "Tell us during the assessment. We discuss advanced programme options, specialist Tajweed or Hifz tracks, and combination pathways for experienced learners.",
-  },
-  {
-    question: "Can I contact outside business hours?",
-    answer:
-      "Email and WhatsApp messages can be sent at any time. We respond during business hours. Assessment call bookings are available 24/7 through our scheduling system.",
-  },
-  {
-    question: "How is my personal data handled?",
-    answer:
-      "We collect only what is necessary to arrange and deliver your programme. We do not sell or share data. We comply with applicable data protection regulations for all countries we operate in.",
-  },
-  {
-    question: "What if I have accessibility requirements?",
-    answer:
-      "Tell us before or during the assessment call. We accommodate a range of requirements within our technical and instructional capabilities and will be direct about what is and is not feasible.",
-  },
-];
-
-const helpTopics = [
-  "Questions about programme content, structure, and duration",
-  "Understanding which programme is the right fit for your goals",
-  "Pricing and payment option enquiries",
-  "Schedule flexibility and availability questions",
-  "Concerns about prior learning history or ability",
-  "Technical questions about how online sessions are delivered",
-  "Requests for instructor background information",
-  "Any hesitation you would like to discuss before deciding",
-];
-
-const responseTimes = [
-  { channel: "Assessment call booking", time: "Within 2 hours to 2 business days" },
-  { channel: "Email enquiry", time: "Within 24 business hours" },
-  { channel: "WhatsApp message", time: "Same business day (business hours only)" },
-  { channel: "Live chat", time: "Within 5 minutes during business hours" },
-];
-
-const whyReach = [
-  {
-    title: "Clarity before commitment",
-    body: "You will understand exactly what the programme involves, what it costs, and what your realistic timeline looks like — before any decision.",
-  },
-  {
-    title: "Honest fit assessment",
-    body: "If we are not the right option for your goals, we will say so. We would rather refer you elsewhere than enrol someone the programme will not serve.",
-  },
-  {
-    title: "Direct access to expertise",
-    body: "You speak with educators, not customer service staff. Questions about instruction get substantive answers.",
-  },
-  {
-    title: "No residual obligation",
-    body: "Enquiring does not commit you to anything. You can contact us, attend an assessment call, and decide not to proceed. That is a completely normal outcome.",
-  },
-];
+import { useLanguage } from "@/providers/LanguageProvider";
 
 function Accordion({ items }: { items: { question: string; answer: string }[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -118,6 +50,8 @@ function Accordion({ items }: { items: { question: string; answer: string }[] })
 }
 
 export default function ContactPage() {
+  const { t } = useLanguage();
+
   return (
     <div
       className="w-full min-h-screen"
@@ -145,16 +79,14 @@ export default function ContactPage() {
               height={90}
             />
           </div>
-          <h1 className="font-serif text-[2.4rem] sm:text-[3.4rem] font-normal text-black leading-tight mb-6">
-            Let&apos;s Talk About Your<br />Quranic Learning Goals
+          <h1 className="font-serif text-[2.4rem] sm:text-[3.4rem] font-normal text-black leading-tight mb-6 whitespace-pre-wrap">
+            {t.contact.heroTitle}
           </h1>
           <p className="text-gray-500 text-lg leading-relaxed max-w-[560px] mx-auto mb-10">
-            A conversation is always the best starting point. No automated responses.
-            No sales scripts. Just a direct discussion about your situation and whether
-            we can genuinely help.
+            {t.contact.heroSubtitle}
           </p>
           <Link href="/#contact-cta" className="btn-accent text-base px-10 py-4">
-            Book Your Free Assessment Call
+            {t.contact.heroBtn}
           </Link>
         </div>
       </section>
@@ -168,33 +100,29 @@ export default function ContactPage() {
             <div className="flex flex-col md:flex-row gap-12 items-start">
               <div className="flex-1">
                 <h2 className="font-serif text-[1.8rem] sm:text-[2.2rem] font-normal text-black leading-snug mb-5">
-                  The Assessment Call
+                  {t.contact.assessmentHeading}
                 </h2>
                 <p className="text-gray-500 text-sm leading-relaxed mb-4">
-                  The most effective way to start is a free 20–30 minute assessment call. It covers
-                  your current level, your goals, your schedule, and any specific constraints or
-                  concerns. At the end of the call, you will have a clear picture of what your
-                  programme would look like, what it would cost, and how long it would realistically
-                  take. There is no obligation to proceed.
+                  {t.contact.assessmentP1}
                 </p>
                 <p className="text-gray-400 text-sm mb-8">
-                  Most assessment calls are scheduled within two business days of a request.
+                  {t.contact.assessmentP2}
                 </p>
                 <Link
                   href="/#contact-cta"
                   className="inline-flex items-center justify-center bg-black text-white font-semibold text-sm px-8 py-3.5 rounded-full hover:bg-black/80 transition-colors"
                 >
-                  Book Your Assessment Call
+                  {t.contact.assessmentBtn}
                 </Link>
               </div>
 
               {/* Response times */}
               <div className="w-full md:w-[280px] flex-shrink-0 border border-[#ebebeb] rounded-2xl p-6 bg-white">
                 <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-5">
-                  Response Times
+                  {t.contact.responseHeading}
                 </p>
                 <div className="flex flex-col gap-4">
-                  {responseTimes.map((r, i) => (
+                  {t.contact.responseTimes.map((r, i) => (
                     <div key={i} className="flex flex-col gap-0.5">
                       <span className="text-xs font-semibold text-black">{r.channel}</span>
                       <span className="text-xs text-gray-400">{r.time}</span>
@@ -208,7 +136,7 @@ export default function ContactPage() {
           {/* Other ways to reach */}
           <section className="py-20">
             <h2 className="font-serif text-[1.8rem] sm:text-[2.2rem] font-normal text-black leading-snug mb-5">
-              Other Ways to Reach Us
+              {t.contact.otherWaysHeading}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
               {/* Email */}
@@ -221,8 +149,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="font-sans font-semibold text-sm text-black">Email</h3>
                 <p className="text-xs text-gray-500 leading-relaxed">
-                  For written enquiries, programme questions, or anything you would prefer to
-                  communicate in writing. We respond within 24 business hours.
+                  {t.contact.emailDesc}
                 </p>
                 <Link
                   href="mailto:support@quranmasteronline.com"
@@ -242,8 +169,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="font-sans font-semibold text-sm text-black">WhatsApp</h3>
                 <p className="text-xs text-gray-500 leading-relaxed">
-                  For quick questions during business hours. Responses typically same day.
-                  Available Monday to Friday, 9am to 6pm in your local timezone.
+                  {t.contact.whatsappDesc}
                 </p>
                 <Link
                   href="https://wa.me/15551234567"
@@ -264,11 +190,10 @@ export default function ContactPage() {
                 </div>
                 <h3 className="font-sans font-semibold text-sm text-black">Live Chat</h3>
                 <p className="text-xs text-gray-500 leading-relaxed">
-                  Available on the website during business hours. Typically answered within five
-                  minutes by a team member, not a chatbot.
+                  {t.contact.chatDesc}
                 </p>
                 <span className="text-xs text-gray-400 mt-auto">
-                  Mon–Fri, 9am–6pm CT
+                  {t.contact.chatHours}
                 </span>
               </div>
             </div>
@@ -277,10 +202,10 @@ export default function ContactPage() {
           {/* What we can help with */}
           <section className="py-20">
             <h2 className="font-serif text-[1.8rem] sm:text-[2.2rem] font-normal text-black leading-snug mb-5">
-              What We Can Help With
+              {t.contact.helpHeading}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {helpTopics.map((topic, i) => (
+              {t.contact.helpTopics.map((topic, i) => (
                 <div key={i} className="flex items-start gap-3">
                   {/* Number diamond marker */}
                 <div className="relative z-10 flex-shrink-0 p-3">
@@ -312,10 +237,10 @@ export default function ContactPage() {
           {/* Why reaching out is worth it */}
           <section className="py-20">
             <h2 className="font-serif text-[1.8rem] sm:text-[2.2rem] font-normal text-black leading-snug mb-5">
-              Why Reaching Out Is Worth It
+              {t.contact.whyReachHeading}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-8">
-              {whyReach.map((w, i) => (
+              {t.contact.whyReach.map((w, i) => (
                 <div key={i}>
                   <h3 className="font-sans font-semibold text-sm text-black mb-2">{w.title}</h3>
                   <p className="text-sm text-gray-500 leading-relaxed">{w.body}</p>
@@ -323,8 +248,7 @@ export default function ContactPage() {
               ))}
             </div>
             <p className="mt-10 text-sm text-gray-500 leading-relaxed max-w-[560px]">
-              The first step is always just talking. No forms. No funnels. Just a direct
-              conversation about what you are trying to achieve.
+              {t.contact.whyReachFooter}
             </p>
           </section>
 
@@ -332,11 +256,11 @@ export default function ContactPage() {
           <section className="py-20">
             <div className="text-center mb-14">
               <h2 className="font-serif text-[2.2rem] sm:text-[2.8rem] font-normal text-black">
-                Frequently asked questions
+                {t.faq.heading}
               </h2>
             </div>
             <div className="max-w-[720px] mx-auto">
-              <Accordion items={contactFaqs} />
+              <Accordion items={t.faq.items} />
             </div>
           </section>
 

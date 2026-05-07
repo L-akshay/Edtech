@@ -8,14 +8,12 @@ import FAQSection from "@/components/FAQSection";
 import FinalCTASection from "@/components/FinalCTASection";
 import FooterSection from "@/components/FooterSection";
 import { getHomePageContent } from "@/lib/home";
-import { getPricingPageContent } from "@/lib/pricing";
 import { getAllTestimonials } from "@/lib/testimonials";
 import WhoStudiesWithUs from "@/components/WhoStudiesWithUs";
 import CoursesSection from "@/components/CoursesSection";
 
 export default function Home() {
   const homeContent = getHomePageContent();
-  const pricingContent = getPricingPageContent();
   const testimonials = getAllTestimonials();
 
   return (
@@ -44,7 +42,7 @@ export default function Home() {
 
         <WhoStudiesWithUs/>
 
-        <PricingSection content={pricingContent} />
+        <PricingSection showFull={false} />
 
         <TestimonialsSection testimonials={testimonials} />
 
