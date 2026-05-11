@@ -5,6 +5,8 @@ import { getGlobalSettings } from "@/lib/global"
 import { GlobalSettingsProvider } from "@/providers/GlobalSettingsProvider"
 import LenisProvider from "@/providers/LenisProvider"
 import { LanguageProvider } from "@/providers/LanguageProvider"
+import { SessionProvider } from "@/providers/SessionProvider"
+import { AppBackground } from "@/components/ui/AppBackground"
 import "./globals.css"
 
 const playfair = Playfair_Display({
@@ -44,13 +46,17 @@ export default function RootLayout({
         className={`${playfair.variable} ${inter.variable} antialiased`}
         style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
       >
-        <GlobalSettingsProvider settings={globalSettings}>
-          <LanguageProvider>
-            <LenisProvider>
-              {children}
-            </LenisProvider>
-          </LanguageProvider>
-        </GlobalSettingsProvider>
+        <SessionProvider>
+          <GlobalSettingsProvider settings={globalSettings}>
+            <LanguageProvider>
+              <LenisProvider>
+                <AppBackground>
+                  {children}
+                </AppBackground>
+              </LenisProvider>
+            </LanguageProvider>
+          </GlobalSettingsProvider>
+        </SessionProvider>
       </body>
     </html>
   )

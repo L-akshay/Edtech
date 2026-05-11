@@ -13,7 +13,8 @@ interface CourseDetailPageProps {
 }
 
 export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPageProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isArabic = language === "ar";
   const course = t.coursesPages[courseKey];
 
   return (
@@ -33,10 +34,10 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-6">
         <div 
-          className={`max-w-[1000px] mx-auto flex flex-col md:flex-row items-center gap-10 ${useLanguage().language === 'ar' ? 'md:flex-row-reverse' : ''}`}
-          dir={useLanguage().language === "ar" ? "rtl" : "ltr"}
+          className={`max-w-[1000px] mx-auto flex flex-col md:flex-row items-center gap-10 ${isArabic ? 'md:flex-row-reverse' : ''}`}
+          dir={isArabic ? "rtl" : "ltr"}
         >
-          <div className={`flex-1 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
+          <div className={`flex-1 ${isArabic ? 'text-right' : ''}`}>
             <h1 className="font-serif text-[2.6rem] sm:text-[3.6rem] font-bold text-black leading-tight mb-4">
               {course.title}
             </h1>
@@ -69,17 +70,17 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
       <main className="px-6 py-16 bg-white">
         <div 
           className="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-16"
-          dir={useLanguage().language === "ar" ? "rtl" : "ltr"}
+          dir={isArabic ? "rtl" : "ltr"}
         >
           {/* Left Column */}
-          <div className={`space-y-12 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
+          <div className={`space-y-12 ${isArabic ? 'text-right' : ''}`}>
             <div>
               <h2 className="font-serif text-[2rem] font-bold text-black mb-6">
                 {course.learnTitle}
               </h2>
               <ul className="space-y-4">
                 {course.learnItems.map((item: string, i: number) => (
-                  <li key={i} className={`flex items-start gap-3 ${useLanguage().language === 'ar' ? 'flex-row-reverse' : ''}`}>
+                  <li key={i} className={`flex items-start gap-3 ${isArabic ? 'flex-row-reverse' : ''}`}>
                     <span className="w-5 h-5 rounded-full bg-black flex items-center justify-center flex-shrink-0 mt-0.5">
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                         <path d="M2 5L4 7L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -97,7 +98,7 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
               </h2>
               <ul className="space-y-4">
                 {course.whoItems.map((item: string, i: number) => (
-                  <li key={i} className={`flex items-start gap-3 ${useLanguage().language === 'ar' ? 'flex-row-reverse' : ''}`}>
+                  <li key={i} className={`flex items-start gap-3 ${isArabic ? 'flex-row-reverse' : ''}`}>
                     <span className="w-2 h-2 rounded-full bg-[#d4f000] flex-shrink-0 mt-2 border border-black/10" />
                     <span className="text-gray-700">{item}</span>
                   </li>
@@ -107,7 +108,7 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
           </div>
 
           {/* Right Column */}
-          <div className={`space-y-12 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
+          <div className={`space-y-12 ${isArabic ? 'text-right' : ''}`}>
             <div>
               <h2 className="font-serif text-[2rem] font-bold text-black mb-6">
                 {course.featuresTitle}
@@ -128,7 +129,7 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
               <div className="bg-[#fafafa] border border-gray-200 rounded-xl p-6">
                 <ul className="space-y-4">
                   {course.formatItems.map((item: string, i: number) => (
-                    <li key={i} className={`flex items-center gap-3 border-b border-gray-100 last:border-0 pb-3 last:pb-0 ${useLanguage().language === 'ar' ? 'flex-row-reverse' : ''}`}>
+                    <li key={i} className={`flex items-center gap-3 border-b border-gray-100 last:border-0 pb-3 last:pb-0 ${isArabic ? 'flex-row-reverse' : ''}`}>
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-black">
                         <path d="M8 1.5C4.41015 1.5 1.5 4.41015 1.5 8C1.5 11.5899 4.41015 14.5 8 14.5C11.5899 14.5 14.5 11.5899 14.5 8C14.5 4.41015 11.5899 1.5 8 1.5ZM8 4.5V8.5H11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
@@ -145,8 +146,8 @@ export default function CourseDetailPage({ courseKey, imageSrc }: CourseDetailPa
       {/* Bottom CTA */}
       <section className="py-20 px-6 bg-[#fafafa]">
         <div 
-          className={`max-w-[700px] mx-auto text-center ${useLanguage().language === 'ar' ? 'text-right' : ''}`}
-          dir={useLanguage().language === "ar" ? "rtl" : "ltr"}
+          className={`max-w-[700px] mx-auto text-center ${isArabic ? 'text-right' : ''}`}
+          dir={isArabic ? "rtl" : "ltr"}
         >
           <h2 className="font-serif text-[2.5rem] sm:text-[3.2rem] font-bold text-black leading-tight mb-4">
             {course.ctaTitle}

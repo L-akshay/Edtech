@@ -1,0 +1,309 @@
+// QuranLearn Edtech Platform — Prisma Schema
+// Database: Supabase Postgres
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ──────────────────────────────────────────────
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum CourseType {
+  NAZRA
+  TAJWEED
+  HIFZ
+  QAIDA
+  ARABIC
+  OTHER
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum EnrollmentStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  COMPLETED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+  MANUAL
+}
+
+enum NoteVisibility {
+  PRIVATE
+  COURSE
+  PUBLIC
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+}
+
+// ─── Models ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String?
+  role          Role      @default(STUDENT)
+  avatar        String?
+  phone         String?
+  timezone      String    @default("Asia/Kolkata")
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  enrollments   Enrollment[]
+  taughtCourses Course[]              @relation("CourseTeacher")
+  attendance    Attendance[]
+  authoredNotes Note[]
+  submissions   HomeworkSubmission[]
+  payments      Payment[]
+
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([role])
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([userId])
+}
+
+
+model Course {
+  id           String      @id @default(cuid())
+  title        String
+  slug         String      @unique
+  description  String      @db.Text
+  type         CourseType
+  level        CourseLevel  @default(BEGINNER)
+  priceInr     Int         // in paise (₹100 = 10000)
+  priceDisplay String?     // e.g. "₹2,000/month"
+  maxStudents  Int         @default(10)
+  isPublished  Boolean     @default(false)
+  teacherId    String
+  teacher      User        @relation("CourseTeacher", fields: [teacherId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  enrollments  Enrollment[]
+  sessions     ClassSession[]
+  notes        Note[]
+  homework     Homework[]
+
+  @@index([teacherId])
+  @@index([isPublished])
+  @@index([slug])
+}
+
+model Enrollment {
+  id         String           @id @default(cuid())
+  studentId  String
+  student    User             @relation(fields: [studentId], references: [id])
+  courseId   String
+  course     Course           @relation(fields: [courseId], references: [id])
+  status     EnrollmentStatus @default(PENDING_PAYMENT)
+  enrolledAt DateTime?
+  expiresAt  DateTime?
+  notes      String?          // admin notes for manual enrollments
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  payments   Payment[]
+
+  @@unique([studentId, courseId])
+  @@index([studentId])
+  @@index([courseId])
+  @@index([status])
+}
+
+model ClassSession {
+  id             String        @id @default(cuid())
+  courseId       String
+  course         Course        @relation(fields: [courseId], references: [id])
+  title          String
+  description    String?       @db.Text
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  jitsiRoom      String        @unique
+  status         SessionStatus @default(SCHEDULED)
+  startedAt      DateTime?     // when teacher actually started the class
+  endedAt        DateTime?     // when teacher actually ended the class
+  recordingUrl   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  attendance     Attendance[]
+  notes          Note[]
+  homework       Homework[]
+
+  @@index([courseId])
+  @@index([scheduledStart])
+  @@index([status])
+}
+
+model Attendance {
+  id              String           @id @default(cuid())
+  sessionId       String
+  session         ClassSession     @relation(fields: [sessionId], references: [id])
+  studentId       String
+  student         User             @relation(fields: [studentId], references: [id])
+  joinedAt        DateTime         @default(now())
+  leftAt          DateTime?
+  durationMinutes Int?             // computed on leave
+  status          AttendanceStatus @default(PRESENT)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@index([sessionId])
+}
+
+model Note {
+  id         String         @id @default(cuid())
+  authorId   String
+  author     User           @relation(fields: [authorId], references: [id])
+  courseId    String?
+  course     Course?        @relation(fields: [courseId], references: [id])
+  sessionId  String?
+  session    ClassSession?  @relation(fields: [sessionId], references: [id])
+  title      String
+  content    String         @db.Text
+  fileUrl    String?
+  visibility NoteVisibility @default(COURSE)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([authorId])
+  @@index([courseId])
+  @@index([sessionId])
+}
+
+model Homework {
+  id          String       @id @default(cuid())
+  sessionId   String
+  session     ClassSession @relation(fields: [sessionId], references: [id])
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id])
+  title       String
+  description String       @db.Text
+  dueDate     DateTime
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  submissions HomeworkSubmission[]
+
+  @@index([sessionId])
+  @@index([courseId])
+}
+
+model HomeworkSubmission {
+  id          String   @id @default(cuid())
+  homeworkId  String
+  homework    Homework @relation(fields: [homeworkId], references: [id])
+  studentId   String
+  student     User     @relation(fields: [studentId], references: [id])
+  content     String   @db.Text
+  fileUrl     String?
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  grade       String?
+  feedback    String?
+
+  @@unique([homeworkId, studentId])
+  @@index([studentId])
+  @@index([homeworkId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  eventType  String   // "USER_CREATED" | "SESSION_STARTED" | "ENROLLMENT_CREATED" | etc.
+  targetType String   // "USER" | "COURSE" | "SESSION" | "ENROLLMENT" | "NOTE" | "HOMEWORK"
+  targetId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([eventType])
+  @@index([targetType])
+  @@index([createdAt])
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // "CLASS_REMINDER" | "ENROLLMENT_CONFIRM" | "HOMEWORK_REMINDER"
+  channel   String   @default("EMAIL")
+  recipient String
+  sentAt    DateTime @default(now())
+  status    String   // "SENT" | "FAILED"
+  error     String?
+
+  @@index([userId])
+  @@index([type])
+  @@index([sentAt])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id])
+  enrollmentId      String?
+  enrollment        Enrollment?   @relation(fields: [enrollmentId], references: [id])
+  amount            Int           // in paise
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  provider          String        @default("razorpay") // "razorpay" | "manual"
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  razorpaySignature String?
+  manualReference   String?       // for manual payments: "Paid via UPI on 5 May 2026"
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}

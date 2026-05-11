@@ -1,112 +1,107 @@
 @import "tailwindcss";
 
-:root {
-  /* Teachable-inspired palette */
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --muted: #f5f5f5;
-  --muted-foreground: #6b6b6b;
-  --border: #e5e5e5;
-  --accent: #d4f000;
-  --accent-foreground: #0a0a0a;
-  --primary: #0a0a0a;
-  --primary-foreground: #ffffff;
-  --card: #f9f9f9;
-  --radius: 0.75rem;
+@theme {
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
 }
 
-body {
-  background-color: #ffffff;
-  color: #0a0a0a;
-  font-size: 16px;
-  line-height: 1.6;
+@layer base {
+  :root {
+    --background: #F8F6F1;
+    --foreground: #0F3E30;
+    --card: #FFFFFF;
+    --card-foreground: #0F3E30;
+    --popover: #FFFFFF;
+    --popover-foreground: #0F3E30;
+    --primary: #0F3E30;
+    --primary-foreground: #F8F6F1;
+    --secondary: #145239;
+    --secondary-foreground: #F8F6F1;
+    --muted: #F0EDE5;
+    --muted-foreground: #6B7280;
+    --accent: #D9B368;
+    --accent-foreground: #0F3E30;
+    --destructive: #EF4444;
+    --destructive-foreground: #FFFFFF;
+    --border: #E5E7EB;
+    --input: #E5E7EB;
+    --ring: #D9B368;
+    --radius: 1rem; /* 16px */
+  }
+
+  .dark {
+    --background: #0F3E30;
+    --foreground: #F8F6F1;
+    --card: #145239;
+    --card-foreground: #F8F6F1;
+    --popover: #145239;
+    --popover-foreground: #F8F6F1;
+    --primary: #D9B368;
+    --primary-foreground: #0F3E30;
+    --secondary: #0A2B21;
+    --secondary-foreground: #F8F6F1;
+    --muted: #0A2B21;
+    --muted-foreground: #9CA3AF;
+    --accent: #D9B368;
+    --accent-foreground: #0F3E30;
+    --destructive: #991B1B;
+    --destructive-foreground: #F8F6F1;
+    --border: #1F604A;
+    --input: #1F604A;
+    --ring: #D9B368;
+  }
 }
 
-/* Thinner headings globally */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 400;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }
 
-/* Stat divider line (Teachable style) */
-.stat-divider {
-  width: 1px;
-  height: 3rem;
-  background-color: #0a0a0a;
-  margin: 0.5rem auto;
-}
-
-/* Card hover */
-.card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-}
-
-/* Teachable-style accent button */
-.btn-accent {
-  background-color: #d4f000;
-  color: #0a0a0a;
-  font-weight: 600;
-  border-radius: 9999px;
-  padding: 0.75rem 1.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  cursor: pointer;
-  border: none;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.btn-accent:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.btn-outline {
-  background-color: transparent;
-  color: #0a0a0a;
-  font-weight: 600;
-  border-radius: 9999px;
-  padding: 0.75rem 1.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-  cursor: pointer;
-  border: 2px solid #0a0a0a;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.btn-outline:hover {
-  background-color: #0a0a0a;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.btn-dark {
-  background-color: #0a0a0a;
-  color: #ffffff;
-  font-weight: 600;
-  border-radius: 9999px;
-  padding: 0.75rem 1.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  cursor: pointer;
-  border: none;
-  text-decoration: none;
-}
-
-.btn-dark:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
+@layer components {
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent text-accent-foreground font-bold px-8 py-3.5 shadow-md hover:bg-[#c8a555] transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary text-primary-foreground font-bold px-8 py-3.5 shadow-md hover:bg-primary/90 transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-primary text-primary font-bold px-8 py-3.5 hover:bg-primary hover:text-primary-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+  }
 }
 
 /* Scrollbar hide */

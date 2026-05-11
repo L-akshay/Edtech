@@ -5,10 +5,26 @@ import { useLanguage } from "@/providers/LanguageProvider";
 import Image from "next/image";
 import Link from "next/link";
 
-function HeroSection({ content }: { content: HeroContent }) {
+type AuthCta = {
+  href: string;
+  heroLabel: string;
+};
+
+const defaultAuthCta: AuthCta = {
+  href: "/login",
+  heroLabel: "Login to Dashboard",
+};
+
+function HeroSection({
+  content,
+  authCta = defaultAuthCta,
+}: {
+  content: HeroContent;
+  authCta?: AuthCta;
+}) {
   const { t, language } = useLanguage();
-  const headline = t.hero.headline;
-  const subheadline = t.hero.subheadline;
+  const headline = t.hero.headline || content.headline;
+  const subheadline = t.hero.subheadline || content.subheadline;
 
   const [enrollFor, setEnrollFor] = useState<"myself" | "child">("myself");
 
@@ -107,6 +123,13 @@ function HeroSection({ content }: { content: HeroContent }) {
             <p className="text-white/50 text-xs">
               {t.hero.trustLine}
             </p>
+
+            <Link
+              href={authCta.href}
+              className="mt-2 inline-flex items-center justify-center rounded-full border border-accent/70 bg-white/10 px-6 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              {authCta.heroLabel}
+            </Link>
           </div>
 
         </div>

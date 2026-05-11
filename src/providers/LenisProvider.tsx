@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect } from "react";
 import Lenis from "lenis";
-// @ts-ignore
+// @ts-expect-error gsap does not ship this subpath type cleanly here.
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function LenisProvider({ children }: { children: ReactNode }) {

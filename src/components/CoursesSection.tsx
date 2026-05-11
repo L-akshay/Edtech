@@ -171,12 +171,12 @@ export default function CoursesSection() {
 
             {/* Buttons */}
             <div className="flex flex-wrap items-center gap-5">
-              <a
+              <Link
                 href="/#contact-cta"
                 className="bg-black text-white text-sm font-bold px-7 py-3 rounded-md hover:bg-black/80 transition-colors"
               >
                 {t.courses.getEnrolled}
-              </a>
+              </Link>
               <Link
                 href={`/courses/${activeCourseData.slug}`}
                 className="text-sm font-semibold text-black flex items-center gap-1 hover:opacity-60 transition-opacity rtl:flex-row-reverse"

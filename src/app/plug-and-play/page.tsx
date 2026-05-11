@@ -48,7 +48,6 @@ export default function QuranQuestPage() {
   const { t, language } = useLanguage();
   const isAr = language === "ar";
   const d = t.playAndLearn;
-  if (!d) return null;
 
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -88,6 +87,7 @@ export default function QuranQuestPage() {
   /* actions */
   const pickLesson = (id:string) => { setLessonId(id); setTab(AUDIO_URLS[id] ? "listen" : "read"); setQuizState("idle"); if (window.innerWidth < 1024 && panelRef.current) setTimeout(()=>panelRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),80); };
   const pickMode = (m:string) => { setMode(m); const first = MODE_LESSONS[m][0]; setLessonId(first); setTab(AUDIO_URLS[first] ? "listen" : "read"); setQuizState("idle"); };
+  const flash = useCallback((msg:string) => { setToast(msg); setTimeout(()=>setToast(""),3000); }, []);
 
   /* ── audio playback using real Quran CDN ── */
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -118,7 +118,7 @@ export default function QuranQuestPage() {
       setIsSpeaking(false);
       flash("⚠ Audio failed to play.");
     });
-  }, [lessonId, slowMode, d.gamePanel.audioComingSoon]);
+  }, [lessonId, slowMode, d.gamePanel.audioComingSoon, flash]);
 
   const completeLesson = () => {
     if (isCompleted) return;
@@ -127,8 +127,6 @@ export default function QuranQuestPage() {
     setCompleted(nc); setStars(ns); persist(nc, ns);
     flash(d.gamePanel.completedMessage);
   };
-
-  const flash = (msg:string) => { setToast(msg); setTimeout(()=>setToast(""),3000); };
 
   /* quiz */
   useEffect(() => {

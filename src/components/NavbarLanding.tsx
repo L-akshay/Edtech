@@ -5,7 +5,20 @@ import { useGlobalSettings } from "@/providers/GlobalSettingsProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { IconMenu2, IconX, IconLanguage, IconChevronDown } from "@tabler/icons-react";
 
-export function NavbarLanding() {
+type AuthCta = {
+  href: string;
+  navLabel: string;
+};
+
+const defaultAuthCta: AuthCta = {
+  href: "/login",
+  navLabel: "Login",
+};
+
+const authCtaClass =
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full border border-accent/70 bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-secondary hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta }) {
   const { navigation } = useGlobalSettings();
   const { t, language, toggleLanguage } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
@@ -92,6 +105,12 @@ export function NavbarLanding() {
             </Link>
             );
           })}
+          <Link
+            href="/explore"
+            className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+          >
+            Explore Courses
+          </Link>
         </nav>
 
         {/* Desktop CTA */}
@@ -105,6 +124,9 @@ export function NavbarLanding() {
           </button>
           <Link href="#contact-cta" className="btn-accent text-sm">
             {t.nav.startTrial}
+          </Link>
+          <Link href={authCta.href} className={authCtaClass}>
+            {authCta.navLabel}
           </Link>
         </div>
 
@@ -172,9 +194,25 @@ export function NavbarLanding() {
               </Link>
             );
           })}
-          <Link href="#contact-cta" className="btn-accent text-sm mt-2 text-center" onClick={() => setMobileOpen(false)}>
-            {t.nav.startTrial}
+          <Link
+            href="/explore"
+            onClick={() => setMobileOpen(false)}
+            className={`text-sm font-medium text-gray-700 py-2 ${language === 'ar' ? 'text-right' : ''}`}
+          >
+            Explore Courses
           </Link>
+          <div className="mt-2 flex flex-col gap-3 border-t border-gray-100 pt-4">
+            <Link
+              href={authCta.href}
+              className={`${authCtaClass} w-full py-3 text-center`}
+              onClick={() => setMobileOpen(false)}
+            >
+              {authCta.navLabel}
+            </Link>
+            <Link href="#contact-cta" className="btn-accent text-sm text-center" onClick={() => setMobileOpen(false)}>
+              {t.nav.startTrial}
+            </Link>
+          </div>
         </div>
       )}
     </header>

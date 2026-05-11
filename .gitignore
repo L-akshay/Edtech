@@ -1,7 +1,9 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# QuranLearn / Next.js / Prisma
+# Keep source, content, migrations, and lockfiles tracked. Ignore local secrets,
+# generated clients, caches, build output, and machine-specific files.
 
-# dependencies
-/node_modules
+# Dependencies
+/node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,33 +11,109 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnpm-store/
+.npm/
 
-# testing
-/coverage
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.cert
+*.crt
+.sentryclirc
+sentry.properties
 
-# next.js
+# Next.js and production builds
 /.next/
 /out/
+/build/
+/dist/
+/.vercel/
+/.netlify/
 
-# production
-/build
+# Prisma generated client
+/src/generated/prisma/
 
-# misc
-.DS_Store
-*.pem
+# TypeScript and framework generated files
+*.tsbuildinfo
+next-env.d.ts
+/.turbo/
+/.swc/
 
-# debug
+# Logs and diagnostics
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 .pnpm-debug.log*
+ts_errors*.txt
+eslint_report*.txt
+typecheck*.log
 
-# env files (can opt-in for committing if needed)
-.env*
+# Test and coverage output
+/coverage/
+/.nyc_output/
+/test-results/
+/playwright-report/
+/blob-report/
+/cypress/screenshots/
+/cypress/videos/
+.vitest/
+junit*.xml
 
-# vercel
-.vercel
+# Local uploads and runtime scratch files
+/public/uploads/
+/uploads/
+/tmp/
+/temp/
+*.tmp
+*.temp
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Tool caches
+.eslintcache
+.stylelintcache
+.cache/
+.parcel-cache/
+.rpt2_cache/
+
+# Editor and IDE files
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln.docstates
+
+# OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Patch, merge, and backup leftovers
+*.bak
+*.backup
+*.orig
+*.rej
+*~
+*.swp
+*.swo

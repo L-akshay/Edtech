@@ -1,14 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Only use static export in production builds
-  // In development, allow dynamic routes
-  ...(process.env.NODE_ENV === "production" && { output: "export" }),
-  images: {
-    unoptimized: true,
+  // Server-rendered app — no static export
+  // Next.js image optimization enabled by default
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
   },
-  // Disable API routes for static export
-  // Note: API routes won't work with static export
 };
 
 export default nextConfig;

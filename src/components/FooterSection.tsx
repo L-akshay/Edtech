@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 function FooterSection() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isArabic = language === "ar";
 
   const footerLinks = {
     [t.footer.learn]: [
@@ -29,10 +30,10 @@ function FooterSection() {
       <div className="max-w-[1200px] mx-auto px-6 py-10">
         <div 
           className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10"
-          dir={useLanguage().language === "ar" ? "rtl" : "ltr"}
+          dir={isArabic ? "rtl" : "ltr"}
         >
           {/* Brand */}
-          <div className={`flex flex-col gap-4 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
+          <div className={`flex flex-col gap-4 ${isArabic ? 'text-right' : ''}`}>
             <span className="font-serif text-xl font-bold">
               {t.nav.logo}
             </span>
@@ -43,7 +44,7 @@ function FooterSection() {
 
           {/* Links */}
           {Object.entries(footerLinks).map(([group, links]) => (
-            <div key={group} className={`flex flex-col gap-3 ${useLanguage().language === 'ar' ? 'text-right' : ''}`}>
+            <div key={group} className={`flex flex-col gap-3 ${isArabic ? 'text-right' : ''}`}>
               <span className="text-sm font-semibold text-white">{group}</span>
               {links.map((link) => (
                 <Link
