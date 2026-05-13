@@ -5,6 +5,7 @@ import {
   Clock,
   FileText,
   Radio,
+  Sparkles,
   Video,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,6 +22,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { HomeworkSubmitForm } from "@/components/student/HomeworkSubmitForm";
 import { format } from "date-fns";
+import { SmartNotesViewer } from "@/components/smart-notes/SmartNotesViewer";
+import { parseSmartNoteContent } from "@/lib/smart-notes";
 
 function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
@@ -69,7 +72,7 @@ export default async function StudentCourseDetailPage({
   const { courseId } = await params;
   const tabParams = await searchParams;
   const requestedTab = typeof tabParams.tab === "string" ? tabParams.tab : "";
-  const initialTab = ["sessions", "homework", "notes", "about"].includes(
+  const initialTab = ["sessions", "homework", "notes", "smart-notes", "about"].includes(
     requestedTab
   )
     ? requestedTab
@@ -77,7 +80,7 @@ export default async function StudentCourseDetailPage({
   const enrollment = await requireEnrollment(courseId);
   const studentId = enrollment.studentId;
 
-  const [student, sessions, notes, homework] = await Promise.all([
+  const [student, sessions, notes, homework, smartNotes] = await Promise.all([
     db.user.findUnique({
       where: { id: studentId },
       select: { timezone: true },
@@ -122,6 +125,18 @@ export default async function StudentCourseDetailPage({
             feedback: true,
           },
         },
+      },
+    }),
+    db.smartNote.findMany({
+      where: { courseId, status: "PUBLISHED" },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        generatedContentJson: true,
+        editedContentJson: true,
+        updatedAt: true,
+        session: { select: { title: true } },
       },
     }),
   ]);
@@ -179,7 +194,7 @@ export default async function StudentCourseDetailPage({
                 ) : (
                   <>
                     <Video className="mr-2 h-4 w-4" />
-                    Enter Classroom
+                    Waiting Room
                   </>
                 )}
               </Link>
@@ -207,7 +222,7 @@ export default async function StudentCourseDetailPage({
             />
           </div>
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider">Homework</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">Assignments</p>
             <p className="text-xl font-bold">{pendingHomework.length}</p>
             <p className="text-xs text-muted-foreground">pending</p>
           </div>
@@ -216,10 +231,10 @@ export default async function StudentCourseDetailPage({
 
       {/* ── Tabs ─────────────────────────────────────────────────────────── */}
       <Tabs defaultValue={initialTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-2 rounded-2xl bg-white/80 p-2 sm:grid-cols-5">
           <TabsTrigger value="sessions">Sessions</TabsTrigger>
           <TabsTrigger value="homework">
-            Homework
+            Assignments
             {pendingHomework.length > 0 && (
               <span className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white">
                 {pendingHomework.length}
@@ -227,6 +242,10 @@ export default async function StudentCourseDetailPage({
             )}
           </TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>
+          <TabsTrigger value="smart-notes">
+            <Sparkles className="h-4 w-4" />
+            Smart Notes
+          </TabsTrigger>
           <TabsTrigger value="about">About</TabsTrigger>
         </TabsList>
 
@@ -318,7 +337,7 @@ export default async function StudentCourseDetailPage({
                             <Button asChild size="sm" className="btn-dark">
                               <Link href={`/classroom/${classSession.id}`}>
                                 <Video className="mr-2 h-4 w-4" />
-                                {isLive ? "Join Now" : "Enter Classroom"}
+                                {isLive ? "Join Now" : "Waiting Room"}
                               </Link>
                             </Button>
                           )}
@@ -340,8 +359,8 @@ export default async function StudentCourseDetailPage({
           {homework.length === 0 ? (
             <EmptyState
               icon={<BookOpen className="h-5 w-5" />}
-              title="No homework yet"
-              description="Your teacher will assign homework here."
+              title="No assignments yet"
+              description="No assignments yet for this course."
             />
           ) : (
             homework.map((hw) => {
@@ -357,7 +376,7 @@ export default async function StudentCourseDetailPage({
                       <div>
                         <CardTitle className="text-base">{hw.title}</CardTitle>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {hw.session.title} · Due{" "}
+                          {hw.session?.title ?? "Course assignment"} - Due{" "}
                           {format(new Date(hw.dueDate), "MMM d, yyyy")}
                         </p>
                       </div>
@@ -442,7 +461,7 @@ export default async function StudentCourseDetailPage({
             <EmptyState
               icon={<FileText className="h-5 w-5" />}
               title="No notes yet"
-              description="Your teacher will share notes and resources here."
+              description="Your teacher has not shared notes for this course yet."
             />
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
@@ -492,6 +511,30 @@ export default async function StudentCourseDetailPage({
         </TabsContent>
 
         {/* ── About tab ────────────────────────────────────────────────── */}
+        <TabsContent value="smart-notes" className="mt-6">
+          {smartNotes.length === 0 ? (
+            <EmptyState
+              icon={<Sparkles className="h-5 w-5" />}
+              title="No Smart Notes yet"
+              description="Your teacher will publish AI-assisted revision notes after reviewing the session material."
+            />
+          ) : (
+            <div className="space-y-5">
+              {smartNotes.map((note) => (
+                <SmartNotesViewer
+                  key={note.id}
+                  title={note.title}
+                  sessionTitle={note.session?.title ?? null}
+                  updatedAt={note.updatedAt}
+                  content={parseSmartNoteContent(
+                    note.editedContentJson ?? note.generatedContentJson
+                  )}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
         <TabsContent value="about" className="mt-6">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
             <Card>

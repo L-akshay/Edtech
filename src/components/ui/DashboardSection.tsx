@@ -16,12 +16,23 @@ export function DashboardSection({
   ...props
 }: DashboardSectionProps) {
   return (
-    <section className={cn("flex flex-col gap-6 mb-10", className)} {...props}>
+    <section className={cn("flex flex-col gap-5 mb-10", className)} {...props}>
       {(title || action) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            {title && <h2 className="text-2xl font-serif font-bold text-primary">{title}</h2>}
-            {description && <p className="text-muted-foreground text-sm mt-1">{description}</p>}
+            {title && (
+              <div className="flex items-center gap-3">
+                <span className="hidden h-8 w-1 rounded-full bg-accent sm:block" />
+                <h2 className="font-serif text-2xl font-bold text-primary">
+                  {title}
+                </h2>
+              </div>
+            )}
+            {description && (
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:pl-4">
+                {description}
+              </p>
+            )}
           </div>
           {action && <div>{action}</div>}
         </div>

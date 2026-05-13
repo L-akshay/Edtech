@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ScheduleSessionDialog } from "./ScheduleSessionDialog";
 import { SessionLifecycleButtons } from "./SessionLifecycleButtons";
 
+import { isWithinMinutes } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -135,12 +136,21 @@ export function SessionList({ courseId }: { courseId: string }) {
 
           {isActive && (
             <>
-              <Button asChild size="sm" className="btn-dark">
-                <Link href={`/classroom/${session.id}`}>
-                  <Video className="mr-2 h-4 w-4" />
-                  {session.status === "LIVE" ? "Join" : "Enter"}
-                </Link>
-              </Button>
+              {session.status === "LIVE" ? (
+                <Button asChild size="sm" className="btn-dark">
+                  <Link href={`/classroom/${session.id}`}>
+                    <Video className="mr-2 h-4 w-4" />
+                    Join
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild size="sm" variant={isWithinMinutes(startDate, 15) ? "default" : "outline"} className={isWithinMinutes(startDate, 15) ? "btn-dark" : ""}>
+                  <Link href={`/classroom/${session.id}`}>
+                    <Video className="mr-2 h-4 w-4" />
+                    {isWithinMinutes(startDate, 15) ? "Enter" : "Manage"}
+                  </Link>
+                </Button>
+              )}
               <SessionLifecycleButtons
                 sessionId={session.id}
                 status={session.status}

@@ -69,6 +69,11 @@ enum AttendanceStatus {
   ABSENT
 }
 
+enum SmartNoteStatus {
+  DRAFT
+  PUBLISHED
+}
+
 // ─── Models ─────────────────────────────────────────────
 
 model User {
@@ -88,6 +93,7 @@ model User {
   taughtCourses Course[]              @relation("CourseTeacher")
   attendance    Attendance[]
   authoredNotes Note[]
+  smartNotes    SmartNote[]           @relation("SmartNoteTeacher")
   submissions   HomeworkSubmission[]
   payments      Payment[]
 
@@ -130,6 +136,7 @@ model Course {
   enrollments  Enrollment[]
   sessions     ClassSession[]
   notes        Note[]
+  smartNotes   SmartNote[]
   homework     Homework[]
 
   @@index([teacherId])
@@ -176,6 +183,7 @@ model ClassSession {
 
   attendance     Attendance[]
   notes          Note[]
+  smartNotes     SmartNote[]
   homework       Homework[]
 
   @@index([courseId])
@@ -219,10 +227,32 @@ model Note {
   @@index([sessionId])
 }
 
+model SmartNote {
+  id                   String          @id @default(cuid())
+  courseId             String
+  course               Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sessionId            String?
+  session              ClassSession?    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  teacherId            String
+  teacher              User            @relation("SmartNoteTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  title                String
+  sourceText           String          @db.Text
+  generatedContentJson Json
+  editedContentJson    Json?
+  status               SmartNoteStatus @default(DRAFT)
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  @@index([courseId])
+  @@index([sessionId])
+  @@index([teacherId])
+  @@index([status])
+}
+
 model Homework {
   id          String       @id @default(cuid())
-  sessionId   String
-  session     ClassSession @relation(fields: [sessionId], references: [id])
+  sessionId   String?
+  session     ClassSession? @relation(fields: [sessionId], references: [id])
   courseId    String
   course      Course       @relation(fields: [courseId], references: [id])
   title       String

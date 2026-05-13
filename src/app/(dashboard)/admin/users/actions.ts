@@ -159,10 +159,43 @@ export async function updateUser(id: string, input: unknown) {
       return { error: "Only Super Admins can assign the Super Admin role" };
     }
 
+    if (targetUser.role === "TEACHER" && role !== "TEACHER") {
+      const courseCount = await db.course.count({ where: { teacherId: id } });
+      if (courseCount > 0) {
+        return {
+          error: "Reassign or delete this teacher's courses before changing their role.",
+        };
+      }
+    }
+
+    if (targetUser.role === "STUDENT" && role !== "STUDENT") {
+      const enrollmentCount = await db.enrollment.count({
+        where: {
+          studentId: id,
+          status: { in: ["ACTIVE", "COMPLETED", "PENDING_PAYMENT"] },
+        },
+      });
+      if (enrollmentCount > 0) {
+        return {
+          error: "Cancel or delete this student's enrollments before changing their role.",
+        };
+      }
+    }
+
     await db.user.update({
       where: { id },
       data: { name, phone, role, avatar },
     });
+
+    const ip = await getRequestIp().catch(() => "unknown");
+    createAuditLog({
+      actorId: currentUserId,
+      eventType: targetUser.role === role ? "USER_UPDATED" : "ROLE_CHANGED",
+      targetType: "USER",
+      targetId: id,
+      metadata: { oldRole: targetUser.role, newRole: role },
+      ipAddress: ip,
+    }).catch(() => {});
 
     return { success: true };
   } catch (error) {
@@ -193,7 +226,51 @@ export async function deleteUser(id: string) {
       return { error: "Only Super Admins can delete other Super Admins" };
     }
 
+    const [
+      taughtCourses,
+      enrollments,
+      attendance,
+      authoredNotes,
+      smartNotes,
+      submissions,
+      payments,
+    ] = await Promise.all([
+      db.course.count({ where: { teacherId: id } }),
+      db.enrollment.count({ where: { studentId: id } }),
+      db.attendance.count({ where: { studentId: id } }),
+      db.note.count({ where: { authorId: id } }),
+      db.smartNote.count({ where: { teacherId: id } }),
+      db.homeworkSubmission.count({ where: { studentId: id } }),
+      db.payment.count({ where: { userId: id } }),
+    ]);
+
+    if (
+      taughtCourses ||
+      enrollments ||
+      attendance ||
+      authoredNotes ||
+      smartNotes ||
+      submissions ||
+      payments
+    ) {
+      return {
+        error:
+          "This user has related courses, enrollments, attendance, notes, submissions, or payments. Archive/cancel related records before deletion.",
+      };
+    }
+
     await db.user.delete({ where: { id } });
+
+    const ip = await getRequestIp().catch(() => "unknown");
+    createAuditLog({
+      actorId: currentUserId,
+      eventType: "USER_DELETED",
+      targetType: "USER",
+      targetId: id,
+      metadata: { role: targetUser.role, email: targetUser.email },
+      ipAddress: ip,
+    }).catch(() => {});
+
     return { success: true };
   } catch (error) {
     const authError = authzErrorMessage(error);

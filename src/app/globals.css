@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -38,26 +41,26 @@
 
 @layer base {
   :root {
-    --background: #F8F6F1;
-    --foreground: #0F3E30;
+    --background: #F8F3E8;
+    --foreground: #16352C;
     --card: #FFFFFF;
-    --card-foreground: #0F3E30;
+    --card-foreground: #16352C;
     --popover: #FFFFFF;
-    --popover-foreground: #0F3E30;
-    --primary: #0F3E30;
-    --primary-foreground: #F8F6F1;
-    --secondary: #145239;
-    --secondary-foreground: #F8F6F1;
-    --muted: #F0EDE5;
-    --muted-foreground: #6B7280;
-    --accent: #D9B368;
-    --accent-foreground: #0F3E30;
-    --destructive: #EF4444;
+    --popover-foreground: #16352C;
+    --primary: #0B4A35;
+    --primary-foreground: #FFF9EF;
+    --secondary: #EDE5D5;
+    --secondary-foreground: #16352C;
+    --muted: #F0E6D4;
+    --muted-foreground: #6E6256;
+    --accent: #C9A34E;
+    --accent-foreground: #14382D;
+    --destructive: #C2413A;
     --destructive-foreground: #FFFFFF;
-    --border: #E5E7EB;
-    --input: #E5E7EB;
-    --ring: #D9B368;
-    --radius: 1rem; /* 16px */
+    --border: #E7DDCA;
+    --input: #D9CCB8;
+    --ring: #C9A34E;
+    --radius: 0.875rem;
   }
 
   .dark {
@@ -88,19 +91,37 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground overflow-x-hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-primary;
   }
 }
 
 @layer components {
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent text-accent-foreground font-bold px-8 py-3.5 shadow-md hover:bg-[#c8a555] transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-accent/30 bg-accent text-accent-foreground font-bold px-8 py-3.5 shadow-md shadow-accent/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B88C31] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring outline-none;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary text-primary-foreground font-bold px-8 py-3.5 shadow-md hover:bg-primary/90 transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary/10 bg-primary text-primary-foreground font-bold px-8 py-3.5 shadow-md shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#083C2B] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring outline-none;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-primary text-primary font-bold px-8 py-3.5 hover:bg-primary hover:text-primary-foreground transition-all focus-visible:ring-2 focus-visible:ring-ring outline-none;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary/25 bg-white/60 text-primary font-bold px-8 py-3.5 shadow-sm backdrop-blur hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring outline-none;
+  }
+  .islamic-pattern {
+    background-image:
+      linear-gradient(rgba(248, 243, 232, 0.9), rgba(248, 243, 232, 0.9)),
+      url('/bg-pattern.png');
+    background-repeat: repeat;
+    background-size: auto;
+  }
+  .premium-surface {
+    @apply border border-border/80 bg-white/90 shadow-sm shadow-primary/5 backdrop-blur;
+  }
+  .hover-lift {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10;
   }
 }
 

@@ -7,6 +7,8 @@ import {
   authzErrorMessage,
   requireAdmin,
 } from "@/lib/auth-helpers";
+import { createAuditLog } from "@/lib/audit";
+import { getRequestIp } from "@/lib/rate-limit";
 
 const enrollmentStatusSchema = z.enum(["ACTIVE", "COMPLETED", "CANCELLED"]);
 
@@ -49,7 +51,7 @@ export async function createEnrollment(
   input: unknown
 ): Promise<EnrollmentActionResult> {
   try {
-    await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
+    const session = await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
 
     const parsed = createEnrollmentSchema.safeParse(input);
     if (!parsed.success) {
@@ -140,6 +142,16 @@ export async function createEnrollment(
     revalidatePath("/student/courses");
     revalidatePath("/student/schedule");
 
+    const ip = await getRequestIp().catch(() => "unknown");
+    createAuditLog({
+      actorId: session.user.id,
+      eventType: "ENROLLMENT_CREATED",
+      targetType: "ENROLLMENT",
+      targetId: enrollment.id,
+      metadata: { studentId, courseId, status },
+      ipAddress: ip,
+    }).catch(() => {});
+
     return { success: true, enrollmentId: enrollment.id };
   } catch (error) {
     const authError = authzErrorMessage(error);
@@ -164,7 +176,7 @@ export async function updateEnrollment(
   input: unknown
 ): Promise<EnrollmentActionResult> {
   try {
-    await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
+    const session = await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
 
     const parsed = updateEnrollmentSchema.safeParse(input);
     if (!parsed.success) {
@@ -231,6 +243,16 @@ export async function updateEnrollment(
     revalidatePath("/student/courses");
     revalidatePath("/student/schedule");
 
+    const ip = await getRequestIp().catch(() => "unknown");
+    createAuditLog({
+      actorId: session.user.id,
+      eventType: status === "CANCELLED" ? "ENROLLMENT_CANCELLED" : "ENROLLMENT_UPDATED",
+      targetType: "ENROLLMENT",
+      targetId: id,
+      metadata: { status },
+      ipAddress: ip,
+    }).catch(() => {});
+
     return { success: true };
   } catch (error) {
     const authError = authzErrorMessage(error);
@@ -248,7 +270,12 @@ export async function updateEnrollment(
 
 export async function deleteEnrollment(id: string): Promise<EnrollmentActionResult> {
   try {
-    await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
+    const session = await requireAdmin({ unauthenticated: "throw", unauthorized: "throw" });
+
+    const enrollment = await db.enrollment.findUnique({
+      where: { id },
+      select: { studentId: true, courseId: true, status: true },
+    });
 
     await db.enrollment.delete({ where: { id } });
 
@@ -256,6 +283,16 @@ export async function deleteEnrollment(id: string): Promise<EnrollmentActionResu
     revalidatePath("/student");
     revalidatePath("/student/courses");
     revalidatePath("/student/schedule");
+
+    const ip = await getRequestIp().catch(() => "unknown");
+    createAuditLog({
+      actorId: session.user.id,
+      eventType: "ENROLLMENT_CANCELLED",
+      targetType: "ENROLLMENT",
+      targetId: id,
+      metadata: { ...enrollment, deleted: true },
+      ipAddress: ip,
+    }).catch(() => {});
 
     return { success: true };
   } catch (error) {

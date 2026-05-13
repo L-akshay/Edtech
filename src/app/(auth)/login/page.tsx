@@ -13,8 +13,8 @@ export default async function LoginPage() {
 
   return (
     <AuthCard 
-      title="Welcome Back" 
-      description="Sign in to your QuranLearn account"
+      title="Welcome back"
+      description="Access your QuranLearn dashboard"
     >
       <LoginForm />
     </AuthCard>

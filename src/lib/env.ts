@@ -13,6 +13,7 @@ interface EnvConfig {
   NEXT_PUBLIC_APP_URL: string;
   CRON_SECRET: string;
   SENTRY_DSN?: string;
+  GEMINI_API_KEY?: string;
 }
 
 const requiredVars: (keyof EnvConfig)[] = [
@@ -69,6 +70,7 @@ function validateEnv(): EnvConfig {
     NEXT_PUBLIC_APP_URL: appUrl,
     SENTRY_DSN: process.env.SENTRY_DSN,
     CRON_SECRET: process.env.CRON_SECRET!,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   };
 }
 

@@ -17,9 +17,12 @@ import {
   Clock,
   FileText,
   Radio,
+  Sparkles,
   Video,
 } from "lucide-react";
 import { format } from "date-fns";
+import { SmartNotesViewer } from "@/components/smart-notes/SmartNotesViewer";
+import { parseSmartNoteContent } from "@/lib/smart-notes";
 
 function canJoinClass(status: string, start: Date, end: Date): boolean {
   if (status === "LIVE") return true;
@@ -56,7 +59,11 @@ export default async function StudentSessionDetailPage({
           include: {
             teacher: { select: { name: true } },
             enrollments: {
-              where: { studentId, status: { in: ["ACTIVE", "COMPLETED"] } },
+              where: {
+                studentId,
+                status: "ACTIVE",
+                OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+              },
             },
           },
         },
@@ -75,6 +82,17 @@ export default async function StudentSessionDetailPage({
           },
           include: { author: { select: { name: true } } },
           orderBy: { createdAt: "desc" },
+        },
+        smartNotes: {
+          where: { status: "PUBLISHED" },
+          orderBy: { updatedAt: "desc" },
+          select: {
+            id: true,
+            title: true,
+            generatedContentJson: true,
+            editedContentJson: true,
+            updatedAt: true,
+          },
         },
         homework: {
           include: {
@@ -236,6 +254,40 @@ export default async function StudentSessionDetailPage({
           )}
         </CardContent>
       </Card>
+
+      <div className="space-y-4">
+        <div>
+          <h2 className="font-serif text-xl font-bold text-primary">
+            Smart Notes
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            AI-assisted revision material reviewed by your teacher.
+          </p>
+        </div>
+        {classSession.smartNotes.length === 0 ? (
+          <EmptyState
+            icon={<Sparkles className="h-4 w-4" />}
+            title="No Smart Notes yet"
+            description="Your teacher will publish AI-assisted revision notes after reviewing this session."
+            className="min-h-[140px]"
+          />
+        ) : (
+          <div className="space-y-5">
+            {classSession.smartNotes.map((note) => (
+              <SmartNotesViewer
+                key={note.id}
+                title={note.title}
+                sessionTitle={classSession.title}
+                updatedAt={note.updatedAt}
+                content={parseSmartNoteContent(
+                  note.editedContentJson ?? note.generatedContentJson
+                )}
+                compact
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Homework */}
       {classSession.homework.length > 0 && (

@@ -17,10 +17,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Plus, Search } from "lucide-react";
+import { BookOpen, MoreHorizontal, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { requireTeacher } from "@/lib/auth-helpers";
 import type { Prisma } from "@/generated/prisma/client";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 export default async function TeacherCoursesPage({
   searchParams,
@@ -58,18 +60,21 @@ export default async function TeacherCoursesPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">My Courses</h1>
-        <Button asChild className="btn-dark">
-          <Link href="/teacher/courses/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Create Course
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="My Courses"
+        description="Manage course content, sessions, homework, and notes."
+        action={
+          <Button asChild className="btn-dark">
+            <Link href="/teacher/courses/new">
+              <Plus className="h-4 w-4" />
+              Create Course
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-between">
-        <div className="flex items-center gap-2">
+      <div className="premium-surface flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant={statusParam === "all" ? "default" : "outline"} asChild size="sm">
             <Link href={`/teacher/courses?q=${q}`}>All</Link>
           </Button>
@@ -94,7 +99,7 @@ export default async function TeacherCoursesPage({
         </form>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-primary/5">
         <Table>
           <TableHeader>
             <TableRow>
@@ -111,13 +116,19 @@ export default async function TeacherCoursesPage({
           <TableBody>
             {courses.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-10">
-                  <div className="flex flex-col items-center justify-center space-y-3">
-                    <p className="text-muted-foreground">You haven't created any courses yet.</p>
-                    <Button asChild variant="outline">
-                      <Link href="/teacher/courses/new">Create your first course</Link>
-                    </Button>
-                  </div>
+                <TableCell colSpan={8} className="py-8">
+                  <EmptyState
+                    icon={<BookOpen className="h-6 w-6" />}
+                    title="No courses yet"
+                    description="Create your first Quran course, then schedule sessions and add homework."
+                    action={
+                      <Button asChild variant="outline">
+                        <Link href="/teacher/courses/new">
+                          Create your first course
+                        </Link>
+                      </Button>
+                    }
+                  />
                 </TableCell>
               </TableRow>
             ) : (

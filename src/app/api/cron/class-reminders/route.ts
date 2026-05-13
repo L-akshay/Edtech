@@ -36,7 +36,10 @@ export async function GET(request: Request) {
       course: {
         include: {
           enrollments: {
-            where: { status: "ACTIVE" },
+            where: {
+              status: "ACTIVE",
+              OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+            },
             include: { student: { select: { id: true, name: true, email: true } } },
           },
           teacher: { select: { name: true } },

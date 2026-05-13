@@ -5,6 +5,8 @@ import { requireStudent } from "@/lib/auth-helpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
@@ -18,12 +20,8 @@ export default async function StudentCoursesPage() {
   const enrollments = await db.enrollment.findMany({
     where: {
       studentId,
-      status: { in: ["ACTIVE", "COMPLETED"] },
-      OR: [
-        { status: "COMPLETED" },
-        { expiresAt: null },
-        { expiresAt: { gte: now } },
-      ],
+      status: "ACTIVE",
+      OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
     },
     orderBy: { createdAt: "desc" },
     include: {
@@ -48,28 +46,22 @@ export default async function StudentCoursesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">My Courses</h1>
-        <p className="text-muted-foreground">
-          Your active and completed course enrollments.
-        </p>
-      </div>
+      <PageHeader
+        title="My Courses"
+        description="Your active Quran course enrollments."
+      />
 
       {enrollments.length === 0 ? (
-        <Card>
-          <CardContent className="flex min-h-[240px] flex-col items-center justify-center gap-4 text-center">
-            <BookOpen className="h-10 w-10 text-muted-foreground" />
-            <div>
-              <p className="font-medium">You're not enrolled in any courses yet.</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Contact us to get started.
-              </p>
-            </div>
+        <EmptyState
+          icon={<BookOpen className="h-6 w-6" />}
+          title="No courses yet"
+          description="Contact us to get started with your first Quran course."
+          action={
             <Button asChild className="btn-dark">
               <Link href="/contact">Contact us</Link>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {enrollments.map((enrollment) => {
@@ -82,7 +74,7 @@ export default async function StudentCoursesPage() {
             ).length;
 
             return (
-              <Card key={enrollment.id}>
+              <Card key={enrollment.id} className="hover-lift">
                 <CardHeader className="space-y-3">
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -97,7 +89,7 @@ export default async function StudentCoursesPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <div className="flex items-center justify-between rounded-lg bg-muted/40 p-4">
+                  <div className="flex items-center justify-between rounded-2xl border border-border/80 bg-muted/40 p-4">
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
                       <div>

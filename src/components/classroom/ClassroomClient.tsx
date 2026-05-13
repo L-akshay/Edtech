@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ChevronLeft, Clock, Loader2, Radio, Video } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Clock, Loader2, Radio, Video } from "lucide-react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,10 @@ const JitsiMeeting = dynamic(
   () => import("@jitsi/react-sdk").then((mod) => mod.JitsiMeeting),
   { ssr: false }
 );
+
+type JitsiApi = {
+  addEventListener?: (event: string, handler: () => void) => void;
+};
 
 interface ClassroomClientProps {
   sessionId: string;
@@ -93,15 +97,6 @@ export function ClassroomClient({
   const elapsed = useElapsedTime(startedAt);
 
   useEffect(() => {
-    if (attendanceRecorded.current) return;
-
-    attendanceRecorded.current = true;
-    recordJoin(sessionId).catch(() => {
-      // Non-critical; keep the classroom usable if attendance logging fails.
-    });
-  }, [sessionId]);
-
-  useEffect(() => {
     const handleUnload = () => {
       const url = `/api/classroom/leave?sessionId=${sessionId}`;
       navigator.sendBeacon(url);
@@ -153,9 +148,12 @@ export function ClassroomClient({
 
   if (hasEnded) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="max-w-lg rounded-lg border bg-card px-6 py-12 text-center shadow-sm">
-          <h1 className="text-2xl font-bold">Class Ended</h1>
+      <div className="islamic-pattern flex min-h-screen items-center justify-center p-6">
+        <div className="max-w-lg rounded-2xl border border-border/80 bg-card px-6 py-12 text-center shadow-xl shadow-primary/10">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+            <CheckCircle2 className="h-6 w-6" />
+          </div>
+          <h1 className="font-serif text-3xl font-bold text-primary">Class Ended</h1>
           <p className="mt-4 text-muted-foreground">
             The session has been marked as completed and attendance has been
             recorded.
@@ -179,15 +177,15 @@ export function ClassroomClient({
   const isScheduled = status === "SCHEDULED";
 
   return (
-    <div className="h-screen min-h-screen w-screen overflow-hidden bg-black">
-      <header className="h-16 w-full border-b bg-white/95 px-2 backdrop-blur sm:px-4 md:h-[72px]">
+    <div className="h-[100svh] min-h-[100svh] w-screen overflow-hidden bg-black">
+      <header className="h-14 w-full border-b border-border/80 bg-white/95 px-2 shadow-sm shadow-primary/5 backdrop-blur-xl sm:px-4">
         <div className="flex h-full min-w-0 items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <Button
               asChild
               variant="ghost"
               size="icon"
-              className="h-10 w-10 shrink-0"
+              className="h-9 w-9 shrink-0"
             >
               <Link href={dashboardHref} aria-label="Back to dashboard">
                 <ChevronLeft className="h-5 w-5" />
@@ -196,7 +194,7 @@ export function ClassroomClient({
 
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-2">
-                <h1 className="truncate text-sm font-bold text-primary sm:text-base md:text-lg">
+                <h1 className="truncate text-sm font-bold text-primary sm:text-base">
                   {sessionTitle}
                 </h1>
                 {isLive && (
@@ -213,7 +211,7 @@ export function ClassroomClient({
                   </span>
                 )}
               </div>
-              <p className="truncate text-xs text-muted-foreground sm:text-sm">
+              <p className="truncate text-xs text-muted-foreground">
                 {courseTitle} - {teacherName}
               </p>
             </div>
@@ -233,7 +231,7 @@ export function ClassroomClient({
               )}
             </div>
 
-            <span className="shrink-0 rounded-md bg-accent/20 px-2 py-1 text-[10px] font-semibold uppercase text-primary sm:text-xs">
+            <span className="shrink-0 rounded-full border border-accent/25 bg-accent/15 px-2 py-1 text-[10px] font-bold uppercase text-primary sm:text-xs">
               {roleLabel}
             </span>
 
@@ -258,7 +256,7 @@ export function ClassroomClient({
               <Button
                 size="sm"
                 variant="destructive"
-                className="h-9 px-2 sm:px-3"
+                className="h-9 px-2 sm:px-3 shadow-sm shadow-destructive/20"
                 onClick={handleEndClass}
                 disabled={isEnding}
               >
@@ -273,12 +271,12 @@ export function ClassroomClient({
         </div>
       </header>
 
-      <main className="h-[calc(100svh-4rem)] w-screen overflow-hidden bg-black md:h-[calc(100dvh-72px)]">
+      <main className="h-[calc(100svh-3.5rem)] w-screen overflow-hidden bg-black">
         <div className="relative h-full w-full overflow-hidden bg-black">
           {!jitsiLoaded && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0F3E30] text-[#D9B368]">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-primary text-accent">
               <div className="flex flex-col items-center gap-4">
-                <div className="h-8 w-8 rounded-full border-4 border-[#D9B368] border-t-transparent animate-spin" />
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
                 <p className="text-sm font-semibold uppercase tracking-wider">
                   Preparing Classroom...
                 </p>
@@ -288,8 +286,8 @@ export function ClassroomClient({
 
           {isTeacher && isScheduled && jitsiLoaded && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">
-              <div className="space-y-4 px-6 text-center text-white">
-                <p className="text-lg font-semibold">
+              <div className="max-w-md space-y-4 rounded-2xl border border-white/10 bg-primary/90 px-6 py-8 text-center text-white shadow-2xl">
+                <p className="font-serif text-2xl font-bold">
                   Click &ldquo;Start Class&rdquo; above to begin the session
                 </p>
                 <p className="text-sm text-white/60">
@@ -319,6 +317,14 @@ export function ClassroomClient({
             onApiReady={(api) => {
               apiRef.current = api;
               setJitsiLoaded(true);
+              const jitsiApi = api as JitsiApi;
+              jitsiApi.addEventListener?.("videoConferenceJoined", () => {
+                if (attendanceRecorded.current) return;
+                attendanceRecorded.current = true;
+                recordJoin(sessionId).catch(() => {
+                  // Non-critical; keep the classroom usable if attendance logging fails.
+                });
+              });
             }}
             getIFrameRef={(iframeRef) => {
               iframeRef.style.height = "100%";

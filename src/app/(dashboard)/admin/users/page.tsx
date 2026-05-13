@@ -18,10 +18,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Plus, Search } from "lucide-react";
+import { MoreHorizontal, Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import type { Prisma, Role } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 const roleFilters: Role[] = ["STUDENT", "TEACHER", "ADMIN", "SUPER_ADMIN"];
 
@@ -63,18 +65,21 @@ export default async function AdminUsersPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Users</h1>
-        <Button asChild className="btn-dark">
-          <Link href="/admin/users/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Create User
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Users"
+        description="Create and manage students, teachers, admins, and access details."
+        action={
+          <Button asChild className="btn-dark">
+            <Link href="/admin/users/new">
+              <Plus className="h-4 w-4" />
+              Create User
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-between">
-        <div className="flex items-center gap-2">
+      <div className="premium-surface flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant={!role ? "default" : "outline"} asChild size="sm">
             <Link href={`/admin/users?q=${q}`}>All</Link>
           </Button>
@@ -102,7 +107,7 @@ export default async function AdminUsersPage({
         </form>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-primary/5">
         <Table>
           <TableHeader>
             <TableRow>
@@ -117,8 +122,17 @@ export default async function AdminUsersPage({
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
-                  No users found
+                <TableCell colSpan={6} className="py-8">
+                  <EmptyState
+                    icon={<Users className="h-6 w-6" />}
+                    title="No users found"
+                    description="Try changing the filters or create the first account."
+                    action={
+                      <Button asChild variant="outline">
+                        <Link href="/admin/users/new">Create user</Link>
+                      </Button>
+                    }
+                  />
                 </TableCell>
               </TableRow>
             ) : (

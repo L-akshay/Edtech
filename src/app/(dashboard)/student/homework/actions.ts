@@ -61,12 +61,8 @@ export async function submitHomework(input: unknown) {
     where: {
       studentId,
       courseId: homework.courseId,
-      status: { in: ["ACTIVE", "COMPLETED"] },
-      OR: [
-        { expiresAt: null },
-        { expiresAt: { gte: new Date() } },
-        { status: "COMPLETED" },
-      ],
+      status: "ACTIVE",
+      OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
     },
   });
 
@@ -74,12 +70,7 @@ export async function submitHomework(input: unknown) {
 
   // Check if due date has passed (allow submission up to due date)
   const now = new Date();
-  const existingSubmission = await db.homeworkSubmission.findUnique({
-    where: { homeworkId_studentId: { homeworkId, studentId } },
-  });
-
-  // Past due: only allow if already submitted (updating existing)
-  if (now > homework.dueDate && !existingSubmission) {
+  if (now > homework.dueDate) {
     return { error: "The due date for this homework has passed" };
   }
 

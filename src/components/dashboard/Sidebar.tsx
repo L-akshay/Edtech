@@ -37,6 +37,8 @@ export function Sidebar({ role }: SidebarProps) {
           { name: "Dashboard", href: "/teacher", icon: LayoutDashboard },
           { name: "My Courses", href: "/teacher/courses", icon: BookOpen },
           { name: "Sessions", href: "/teacher/sessions", icon: Calendar },
+          { name: "Assignments", href: "/teacher/assignments", icon: GraduationCap },
+          { name: "Notes", href: "/teacher/notes", icon: FileText },
           { name: "Students", href: "/teacher/students", icon: Users },
           { name: "Settings", href: "/teacher/settings", icon: Settings },
         ];
@@ -56,11 +58,11 @@ export function Sidebar({ role }: SidebarProps) {
   const navItems = getNavItems();
 
   return (
-    <div className="flex h-full flex-col bg-card border-r border-border">
-      <div className="flex h-16 items-center border-b border-border px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+    <div className="flex h-full flex-col border-r border-border/80 bg-primary text-primary-foreground shadow-xl shadow-primary/10">
+      <div className="flex h-16 items-center border-b border-white/10 px-6">
+        <Link href="/" className="flex items-center gap-3 font-semibold">
           <Image src="/favicon.png" alt="QuranLearn" width={32} height={32} />
-          <span>QuranLearn</span>
+          <span className="font-serif text-lg">QuranLearn</span>
         </Link>
       </div>
       <div className="flex-1 overflow-auto py-4">
@@ -72,10 +74,10 @@ export function Sidebar({ role }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
                   isActive
-                    ? "bg-muted text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-primary"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-primary-foreground/70 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -85,12 +87,12 @@ export function Sidebar({ role }: SidebarProps) {
           })}
         </nav>
       </div>
-      <div className="border-t border-border p-4">
+      <div className="border-t border-white/10 p-4">
         <form action="/logout" method="POST">
           <Button 
             type="submit" 
             variant="ghost" 
-            className="w-full justify-start gap-3 text-muted-foreground hover:bg-muted hover:text-primary"
+            className="w-full justify-start gap-3 text-primary-foreground/75 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-4 w-4" />
             Sign out

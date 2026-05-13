@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useGlobalSettings } from "@/providers/GlobalSettingsProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { IconMenu2, IconX, IconLanguage, IconChevronDown } from "@tabler/icons-react";
@@ -16,13 +17,14 @@ const defaultAuthCta: AuthCta = {
 };
 
 const authCtaClass =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-full border border-accent/70 bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-secondary hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full border border-accent/40 bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-md shadow-primary/15 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-[#083C2B] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta }) {
   const { navigation } = useGlobalSettings();
   const { t, language, toggleLanguage } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const showTrialCta = authCta.href === "/login";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -44,20 +46,23 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-white shadow-sm" : "bg-white"
+        scrolled
+          ? "border-b border-border/80 bg-white/90 shadow-sm shadow-primary/5 backdrop-blur-xl"
+          : "border-b border-white/10 bg-white/80 backdrop-blur-xl"
       }`}
     >
-      <div className="w-full max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="mx-auto flex h-18 w-full max-w-[1440px] items-center justify-between gap-5 px-5 sm:px-8">
         {/* Logo */}
         <Link
           href="/"
-          className="font-serif text-xl font-bold tracking-tight text-black"
+          className="flex shrink-0 items-center gap-2 font-serif text-xl font-bold tracking-tight text-primary"
         >
-          {t.nav.logo}
+          <Image src="/favicon.png" alt="QuranLearn" width={32} height={32} />
+          <span className="whitespace-nowrap">QuranLearn</span>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex">
           {navigation.map((item) => {
             if (item.label === "Courses") {
               const courseLinks = [
@@ -71,13 +76,13 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
                 <div key={item.href} className="relative group">
                   <Link
                     href={item.href}
-                    className="flex items-center gap-1 px-4 py-2 text-sm font-medium text-gray-700 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+                    className="flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent/10 hover:text-primary"
                   >
                     {translateNav(item.label)}
                     <IconChevronDown size={14} className="opacity-70 group-hover:rotate-180 transition-transform" />
                   </Link>
                   <div 
-                    className="absolute top-full mt-2 w-56 bg-white border border-gray-100 shadow-xl rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2 flex flex-col z-50"
+                    className="absolute top-full mt-2 w-60 rounded-2xl border border-border/80 bg-white p-2 shadow-xl shadow-primary/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 flex flex-col z-50"
                     dir={language === "ar" ? "rtl" : "ltr"}
                     style={{ [language === "ar" ? "right" : "left"]: 0 }}
                   >
@@ -85,7 +90,7 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
                       <Link
                         key={course.href}
                         href={course.href}
-                        className={`px-4 py-2 text-sm text-gray-600 hover:text-black hover:bg-gray-50 transition-colors ${language === 'ar' ? 'text-right' : 'text-start'}`}
+                        className={`rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-primary ${language === 'ar' ? 'text-right' : 'text-start'}`}
                       >
                         {course.title}
                       </Link>
@@ -99,47 +104,43 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
             <Link
               key={item.href}
               href={item.href}
-              className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+              className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent/10 hover:text-primary"
             >
               {translateNav(item.label)}
             </Link>
             );
           })}
-          <Link
-            href="/explore"
-            className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
-          >
-            Explore Courses
-          </Link>
         </nav>
 
         {/* Desktop CTA */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden shrink-0 items-center gap-3 xl:flex">
           <button
             onClick={toggleLanguage}
-            className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-black transition-colors px-2 py-2"
+            className="flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent/10 hover:text-primary"
           >
             <IconLanguage size={18} />
             {t.nav.language}
           </button>
-          <Link href="#contact-cta" className="btn-accent text-sm">
-            {t.nav.startTrial}
-          </Link>
+          {showTrialCta && (
+            <Link href="#contact-cta" className="btn-accent px-6 py-3 text-sm">
+              {t.nav.startTrial}
+            </Link>
+          )}
           <Link href={authCta.href} className={authCtaClass}>
             {authCta.navLabel}
           </Link>
         </div>
 
         {/* Mobile toggle */}
-        <div className="lg:hidden flex items-center gap-3">
+        <div className="flex items-center gap-3 xl:hidden">
           <button
             onClick={toggleLanguage}
-            className="text-sm font-semibold text-gray-700 p-2"
+            className="rounded-full p-2 text-sm font-semibold text-primary"
           >
             {t.nav.language}
           </button>
           <button
-            className="p-2 rounded-md"
+            className="rounded-full border border-border/70 bg-white/80 p-2 text-primary shadow-xs"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -149,9 +150,12 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
       </div>
 
       {/* Mobile menu */}
-      {mobileOpen && (
-        <div 
-          className="lg:hidden bg-white border-t border-gray-100 px-6 py-4 flex flex-col gap-3 max-h-[80vh] overflow-y-auto"
+      <div
+          className={`xl:hidden border-t border-border/80 bg-white/95 px-6 shadow-xl shadow-primary/10 backdrop-blur-xl transition-all duration-300 ${
+            mobileOpen
+              ? "max-h-[82vh] opacity-100 py-4"
+              : "pointer-events-none max-h-0 opacity-0 py-0"
+          } flex flex-col gap-3 overflow-y-auto`}
           dir={language === "ar" ? "rtl" : "ltr"}
         >
           {navigation.map((item) => {
@@ -165,16 +169,16 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
               ];
               return (
                 <div key={item.href} className="flex flex-col gap-2">
-                  <span className={`text-sm font-medium text-gray-900 py-2 ${language === 'ar' ? 'text-right' : ''}`}>
+                  <span className={`py-2 text-sm font-bold text-primary ${language === 'ar' ? 'text-right' : ''}`}>
                     {translateNav(item.label)}
                   </span>
-                  <div className={`flex flex-col gap-2 ${language === 'ar' ? 'pr-4 border-r-2 mr-2' : 'pl-4 border-l-2 ml-2'} border-gray-100`}>
+                  <div className={`flex flex-col gap-2 ${language === 'ar' ? 'pr-4 border-r-2 mr-2' : 'pl-4 border-l-2 ml-2'} border-accent/25`}>
                     {courseLinks.map((course) => (
                       <Link
                         key={course.href}
                         href={course.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`text-sm font-medium text-gray-500 hover:text-gray-900 py-1 ${language === 'ar' ? 'text-right' : ''}`}
+                        className={`py-1 text-sm font-medium text-muted-foreground hover:text-primary ${language === 'ar' ? 'text-right' : ''}`}
                       >
                         {course.title}
                       </Link>
@@ -188,20 +192,13 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`text-sm font-medium text-gray-700 py-2 ${language === 'ar' ? 'text-right' : ''}`}
+                className={`py-2 text-sm font-semibold text-muted-foreground hover:text-primary ${language === 'ar' ? 'text-right' : ''}`}
               >
                 {translateNav(item.label)}
               </Link>
             );
           })}
-          <Link
-            href="/explore"
-            onClick={() => setMobileOpen(false)}
-            className={`text-sm font-medium text-gray-700 py-2 ${language === 'ar' ? 'text-right' : ''}`}
-          >
-            Explore Courses
-          </Link>
-          <div className="mt-2 flex flex-col gap-3 border-t border-gray-100 pt-4">
+          <div className="mt-2 flex flex-col gap-3 border-t border-border/80 pt-4">
             <Link
               href={authCta.href}
               className={`${authCtaClass} w-full py-3 text-center`}
@@ -209,12 +206,13 @@ export function NavbarLanding({ authCta = defaultAuthCta }: { authCta?: AuthCta 
             >
               {authCta.navLabel}
             </Link>
-            <Link href="#contact-cta" className="btn-accent text-sm text-center" onClick={() => setMobileOpen(false)}>
-              {t.nav.startTrial}
-            </Link>
+            {showTrialCta && (
+              <Link href="#contact-cta" className="btn-accent text-center text-sm" onClick={() => setMobileOpen(false)}>
+                {t.nav.startTrial}
+              </Link>
+            )}
           </div>
         </div>
-      )}
     </header>
   );
 }

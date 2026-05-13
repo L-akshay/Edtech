@@ -66,7 +66,7 @@ function ComparisonSection() {
   }));
 
   return (
-    <section className="py-28 px-6">
+    <section className="px-6 py-24">
       <div className="max-w-[1100px] mx-auto">
 
         {/* Header */}
@@ -81,10 +81,10 @@ function ComparisonSection() {
               height={90}
             />
           </div>
-          <h2 className="font-serif text-[2.2rem] sm:text-[3rem] font-normal text-black mb-5">
+          <h2 className="mb-5 font-serif text-[2.2rem] font-bold text-primary sm:text-[3rem]">
             {t.comparison.title}
           </h2>
-          <p className="text-gray-500 text-lg max-w-[520px] mx-auto leading-relaxed">
+          <p className="mx-auto max-w-[560px] text-lg leading-relaxed text-muted-foreground">
             {t.comparison.subtitle}
           </p>
         </div>
@@ -99,19 +99,19 @@ function ComparisonSection() {
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
                 dir={language === "ar" ? "rtl" : "ltr"}
-                className={`rounded-2xl p-7 flex flex-col gap-4 cursor-default border transition-all duration-200 ${
+                className={`flex cursor-default flex-col gap-4 rounded-2xl border p-7 transition-all duration-200 ${
                   isActive
-                    ? "bg-black border-black shadow-2xl -translate-y-1"
-                    : "bg-white border-[#ebebeb]"
+                    ? "bg-primary border-primary shadow-2xl shadow-primary/20 -translate-y-1"
+                    : "premium-surface"
                 } ${language === 'ar' ? 'text-right' : ''}`}
               >
                 {/* Icon circle */}
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
-                    isActive ? "bg-white/10" : "bg-[#f5f5f5]"
+                    isActive ? "bg-white/10" : "bg-accent/15"
                   } ${language === 'ar' ? 'mr-0 ml-auto' : ''}`}
                 >
-                  <span className={isActive ? "text-white" : "text-black"}>
+                  <span className={isActive ? "text-white" : "text-primary"}>
                     {item.icon}
                   </span>
                 </div>
@@ -119,7 +119,7 @@ function ComparisonSection() {
                 {/* Title */}
                 <h3
                   className={`font-sans font-semibold text-base leading-snug transition-colors duration-200 ${
-                    isActive ? "text-white" : "text-black"
+                    isActive ? "text-white" : "text-primary"
                   }`}
                 >
                   {item.title}
@@ -128,7 +128,7 @@ function ComparisonSection() {
                 {/* Description */}
                 <p
                   className={`text-sm leading-relaxed transition-colors duration-200 ${
-                    isActive ? "text-white/70" : "text-gray-500"
+                    isActive ? "text-white/70" : "text-muted-foreground"
                   }`}
                 >
                   {item.description}

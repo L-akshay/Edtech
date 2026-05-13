@@ -21,19 +21,25 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between",
+        "relative overflow-hidden rounded-2xl border border-border/80 bg-white/85 p-5 shadow-sm shadow-primary/5 sm:flex sm:items-start sm:justify-between sm:p-6",
         className
       )}
     >
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:url('/bg-pattern.png')]" />
+      <div className="relative min-w-0">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">
+          QuranLearn
+        </p>
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-primary sm:text-3xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            {description}
+          </p>
         )}
       </div>
-      {action && <div className="shrink-0 mt-2 sm:mt-0">{action}</div>}
+      {action && <div className="relative mt-4 shrink-0 sm:mt-0">{action}</div>}
     </div>
   );
 }

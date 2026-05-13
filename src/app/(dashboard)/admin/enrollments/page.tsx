@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MoreHorizontal, Plus, Search } from "lucide-react";
+import { GraduationCap, MoreHorizontal, Plus, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth-helpers";
 import type { EnrollmentStatus, Prisma } from "@/generated/prisma/client";
@@ -21,6 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 const enrollmentStatuses: EnrollmentStatus[] = [
   "ACTIVE",
@@ -99,22 +101,20 @@ export default async function AdminEnrollmentsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Enrollments</h1>
-          <p className="text-muted-foreground">
-            Manage student access to teacher-led courses.
-          </p>
-        </div>
-        <Button asChild className="btn-dark">
-          <Link href="/admin/enrollments/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Create Enrollment
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Enrollments"
+        description="Manage student access to teacher-led Quran courses."
+        action={
+          <Button asChild className="btn-dark">
+            <Link href="/admin/enrollments/new">
+              <Plus className="h-4 w-4" />
+              Create Enrollment
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="premium-surface flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant={!status ? "default" : "outline"} asChild size="sm">
             <Link href={getEnrollmentsHref("", q)}>All</Link>
@@ -146,7 +146,7 @@ export default async function AdminEnrollmentsPage({
         </form>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-primary/5">
         <Table>
           <TableHeader>
             <TableRow>
@@ -164,9 +164,20 @@ export default async function AdminEnrollmentsPage({
               <TableRow>
                 <TableCell
                   colSpan={7}
-                  className="py-10 text-center text-muted-foreground"
+                  className="py-8"
                 >
-                  No enrollments found.
+                  <EmptyState
+                    icon={<GraduationCap className="h-6 w-6" />}
+                    title="No enrollments found"
+                    description="Try a different filter or create the first enrollment."
+                    action={
+                      <Button asChild variant="outline">
+                        <Link href="/admin/enrollments/new">
+                          Create enrollment
+                        </Link>
+                      </Button>
+                    }
+                  />
                 </TableCell>
               </TableRow>
             ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
@@ -36,7 +36,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
       : "/admin/settings";
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b border-border bg-card px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border/80 bg-white/90 px-4 shadow-sm shadow-primary/5 backdrop-blur-xl lg:px-8">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <Button variant="outline" size="icon" className="shrink-0 md:hidden">
@@ -53,13 +53,14 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
         </SheetContent>
       </Sheet>
 
-      <div className="w-full flex-1">
-        {/* Can add global search or breadcrumbs here in future */}
+      <div className="hidden w-full flex-1 items-center gap-2 text-sm text-muted-foreground sm:flex">
+        <ShieldCheck className="h-4 w-4 text-accent" />
+        <span>Private QuranLearn dashboard</span>
       </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full">
+          <Button variant="ghost" size="icon" className="rounded-full border border-border/70 bg-white shadow-xs">
             <Avatar className="h-8 w-8">
               <AvatarImage src={user.image || ""} alt={user.name || "User"} />
               <AvatarFallback>{user.name?.charAt(0) || "U"}</AvatarFallback>

@@ -6,6 +6,8 @@ import { formatInTimezone, minutesUntil, timeUntil } from "@/lib/datetime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 const groupLabels = ["Today", "Tomorrow", "This week", "Later", "Past"] as const;
 
@@ -48,7 +50,7 @@ function getDateGroup(
 /**
  * A student can join if:
  * - Session is LIVE, OR
- * - Session is SCHEDULED and within 15 min of start
+ * - Session is SCHEDULED and close enough to show the teacher waiting room
  */
 function canJoinClass(status: string, start: Date, end: Date): boolean {
   if (status === "LIVE") return true;
@@ -95,12 +97,8 @@ export default async function StudentSchedulePage({
     db.enrollment.findMany({
       where: {
         studentId,
-        status: { in: ["ACTIVE", "COMPLETED"] },
-        OR: [
-          { status: "COMPLETED" },
-          { expiresAt: null },
-          { expiresAt: { gte: now } },
-        ],
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
       },
       orderBy: { createdAt: "desc" },
       include: {
@@ -147,14 +145,12 @@ export default async function StudentSchedulePage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Schedule</h1>
-          <p className="text-muted-foreground">
-            Class times are shown in {timezone}.
-          </p>
-        </div>
+      <PageHeader
+        title="Schedule"
+        description={`Class times are shown in ${timezone}.`}
+      />
 
+      <div className="premium-surface rounded-2xl p-4">
         <form className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label
             htmlFor="courseId"
@@ -187,9 +183,11 @@ export default async function StudentSchedulePage({
         </CardHeader>
         <CardContent>
           {sessions.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              No class sessions found for your current enrollments.
-            </p>
+            <EmptyState
+              icon={<CalendarDays className="h-6 w-6" />}
+              title="No sessions scheduled"
+              description="Class sessions for your current enrollments will appear here."
+            />
           ) : (
             <div className="space-y-8">
               {groupedSessions
@@ -221,7 +219,7 @@ export default async function StudentSchedulePage({
                         return (
                           <div
                             key={classSession.id}
-                            className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm shadow-primary/5 transition-all duration-200 hover:border-accent/40 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="space-y-2">
                               <div className="flex flex-wrap items-center gap-2">
@@ -297,7 +295,7 @@ export default async function StudentSchedulePage({
                                     <Video className="mr-2 h-4 w-4" />
                                     {classSession.status === "LIVE"
                                       ? "Join Now"
-                                      : "Enter Classroom"}
+                                      : "Waiting Room"}
                                   </Link>
                                 </Button>
                               )}

@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requireTeacher } from "@/lib/auth-helpers";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -11,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 export default async function TeacherStudentsPage({
   searchParams,
@@ -62,8 +64,15 @@ export default async function TeacherStudentsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">My Students</h1>
+      <PageHeader
+        title="My Students"
+        description="View students currently enrolled in your active courses."
+      />
+
+      <div className="premium-surface flex flex-col justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center">
+        <div className="text-sm text-muted-foreground">
+          {students.length} active {students.length === 1 ? "student" : "students"}
+        </div>
         <form className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input 
@@ -76,7 +85,7 @@ export default async function TeacherStudentsPage({
         </form>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm shadow-primary/5">
         <Table>
           <TableHeader>
             <TableRow>
@@ -89,8 +98,16 @@ export default async function TeacherStudentsPage({
           <TableBody>
             {students.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
-                  {q ? "No students found matching your search." : "You don't have any students enrolled yet."}
+                <TableCell colSpan={4} className="py-8">
+                  <EmptyState
+                    icon={<Users className="h-6 w-6" />}
+                    title={q ? "No students found" : "No students enrolled"}
+                    description={
+                      q
+                        ? "Try a different search term."
+                        : "Active students assigned to your courses will appear here."
+                    }
+                  />
                 </TableCell>
               </TableRow>
             ) : (

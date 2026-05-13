@@ -7,6 +7,7 @@ import TestimonialsSection from "@/components/TestimonialsSection";
 import FAQSection from "@/components/FAQSection";
 import FinalCTASection from "@/components/FinalCTASection";
 import FooterSection from "@/components/FooterSection";
+import PlatformExperienceSection from "@/components/PlatformExperienceSection";
 import { auth } from "@/auth";
 import { dashboardPathForRole } from "@/lib/callback-url";
 import { getHomePageContent } from "@/lib/home";
@@ -26,21 +27,13 @@ export default async function Home() {
   };
 
   return (
-    <div
-      className="w-full min-h-screen"
-      style={{
-        backgroundImage: `
-      linear-gradient(rgba(250, 250, 250, 0.7), rgba(245, 245, 245, 0.7)),
-      url('/bg-pattern.png')
-    `,
-        backgroundRepeat: "repeat",
-        backgroundSize: "auto",
-      }}
-    >
+    <div className="islamic-pattern min-h-screen w-full">
       <NavbarLanding authCta={authCta} />
 
       <main>
         <HeroSection content={homeContent.hero} authCta={authCta} />
+
+        <PlatformExperienceSection />
 
         <ComparisonSection />
         

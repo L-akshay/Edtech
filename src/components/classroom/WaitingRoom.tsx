@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, User } from "lucide-react";
+import { CalendarDays, Clock, Hourglass, User } from "lucide-react";
 import { PremiumCard } from "@/components/ui/PremiumCard";
 import { Button } from "@/components/ui/button";
 
@@ -10,12 +10,13 @@ interface WaitingRoomProps {
   sessionTitle: string;
   courseTitle: string;
   teacherName: string;
-  scheduledStart: string; // ISO string
+  scheduledStart: string;
   dashboardHref: string;
+  mode?: "early" | "awaiting-teacher";
 }
 
 function formatCountdown(ms: number): string {
-  if (ms <= 0) return "Starting soon…";
+  if (ms <= 0) return "Starting soon...";
   const totalSeconds = Math.floor(ms / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -44,6 +45,7 @@ export function WaitingRoom({
   teacherName,
   scheduledStart,
   dashboardHref,
+  mode = "early",
 }: WaitingRoomProps) {
   const startTime = new Date(scheduledStart).getTime();
   const [msLeft, setMsLeft] = useState(() => startTime - Date.now());
@@ -53,62 +55,68 @@ export function WaitingRoom({
       const remaining = startTime - Date.now();
       setMsLeft(remaining);
 
-      // When the join window opens (15 min before), reload the page so the
-      // server re-evaluates access and shows the classroom.
-      if (remaining <= 15 * 60 * 1000) {
+      if (mode === "early" && remaining <= 15 * 60 * 1000) {
         window.location.reload();
       }
-    }, 1000);
+
+      if (mode === "awaiting-teacher") {
+        window.location.reload();
+      }
+    }, mode === "awaiting-teacher" ? 15000 : 1000);
 
     return () => clearInterval(interval);
-  }, [startTime]);
+  }, [mode, startTime]);
 
   return (
-    <PremiumCard className="max-w-lg mx-auto text-center space-y-6 py-12">
-      {/* Animated pulse indicator */}
+    <PremiumCard className="mx-auto max-w-lg space-y-6 py-12 text-center">
       <div className="flex justify-center">
         <span className="relative flex h-14 w-14">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent/40 opacity-75" />
-          <span className="relative inline-flex rounded-full h-14 w-14 bg-accent/20 items-center justify-center text-2xl">
-            🕌
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/40 opacity-75" />
+          <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full border border-accent/25 bg-accent/20 text-primary">
+            <Hourglass className="h-6 w-6" />
           </span>
         </span>
       </div>
 
       <div className="space-y-1">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Waiting Room
+          {mode === "awaiting-teacher" ? "Teacher Not Started Yet" : "Waiting Room"}
         </p>
-        <h1 className="text-2xl font-bold text-foreground">{sessionTitle}</h1>
+        <h1 className="font-serif text-3xl font-bold text-primary">
+          {sessionTitle}
+        </h1>
         <p className="text-muted-foreground">{courseTitle}</p>
       </div>
 
-      {/* Countdown */}
-      <div className="rounded-xl bg-muted/40 border px-6 py-4 space-y-1">
-        <p className="text-xs text-muted-foreground uppercase tracking-wider">
-          Class starts in
+      <div className="space-y-1 rounded-2xl border border-accent/25 bg-accent/10 px-6 py-4">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">
+          {mode === "awaiting-teacher" ? "Checking class status" : "Class starts in"}
         </p>
-        <p className="text-3xl font-mono font-bold text-primary tabular-nums">
-          {formatCountdown(msLeft)}
+        <p className="font-mono text-3xl font-bold tabular-nums text-primary">
+          {mode === "awaiting-teacher" ? "Please wait..." : formatCountdown(msLeft)}
         </p>
         <p className="text-xs text-muted-foreground">
-          You can join 15 minutes before the scheduled time
+          {mode === "awaiting-teacher"
+            ? "This page will open automatically once your teacher starts the class"
+            : "You can join once your teacher starts the class near the scheduled time"}
         </p>
       </div>
 
-      {/* Session details */}
-      <div className="space-y-2 text-sm text-muted-foreground text-left rounded-lg border bg-muted/20 p-4">
+      <div className="space-y-2 rounded-2xl border bg-muted/20 p-4 text-left text-sm text-muted-foreground">
         <div className="flex items-center gap-2">
-          <User className="h-4 w-4 shrink-0" />
-          <span>Teacher: <span className="font-medium text-foreground">{teacherName}</span></span>
+          <User className="h-4 w-4 shrink-0 text-accent" />
+          <span>
+            Teacher:{" "}
+            <span className="font-medium text-foreground">{teacherName}</span>
+          </span>
         </div>
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 shrink-0" />
+          <CalendarDays className="h-4 w-4 shrink-0 text-accent" />
           <span>{formatScheduledTime(scheduledStart)}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 shrink-0" />
-          <span>This page will automatically open when it&apos;s time to join</span>
+          <Clock className="h-4 w-4 shrink-0 text-accent" />
+          <span>This page will automatically open when it is time to join</span>
         </div>
       </div>
 

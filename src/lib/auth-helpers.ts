@@ -250,12 +250,8 @@ export async function requireEnrollment(courseId: string) {
     where: {
       courseId,
       studentId: session.user.id,
-      status: { in: ["ACTIVE", "COMPLETED"] },
-      OR: [
-        { expiresAt: null },
-        { expiresAt: { gte: new Date() } },
-        { status: "COMPLETED" },
-      ],
+      status: "ACTIVE",
+      OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
     },
     include: {
       course: {

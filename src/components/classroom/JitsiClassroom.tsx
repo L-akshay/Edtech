@@ -23,11 +23,11 @@ export default function JitsiClassroom({
   const apiRef = useRef<unknown>(null);
 
   return (
-    <div className="relative h-full min-h-[calc(100svh-4rem)] w-full overflow-hidden bg-black md:min-h-[calc(100dvh-72px)]">
+    <div className="relative h-full min-h-[calc(100svh-3.5rem)] w-full overflow-hidden bg-black">
       {!isLoaded && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0F3E30] text-[#D9B368]">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-primary text-accent">
           <div className="flex flex-col items-center gap-4">
-            <div className="h-8 w-8 rounded-full border-4 border-[#D9B368] border-t-transparent animate-spin" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
             <p className="text-sm font-semibold uppercase tracking-wider">
               Preparing Classroom...
             </p>

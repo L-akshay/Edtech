@@ -3,12 +3,11 @@
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { requireCourseOwnership } from "@/lib/auth-helpers";
-// ─── Schemas ─────────────────────────────────────────────────────────────────
+import { requireCourseOwnership, requireTeacher } from "@/lib/auth-helpers";
 
 const createSchema = z.object({
-  sessionId: z.string().min(1),
   courseId: z.string().min(1),
+  sessionId: z.string().trim().optional().default(""),
   title: z.string().min(3).max(120),
   description: z.string().min(10).max(5000),
   dueDate: z.string().datetime(),
@@ -21,40 +20,73 @@ const updateSchema = z.object({
 });
 
 const gradeSchema = z.object({
-  grade: z.string().trim().max(20).optional(),
+  grade: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(
+      /^[A-Za-z0-9+\-/% .]*$/,
+      "Grade can only contain letters, numbers, spaces, +, -, /, and %."
+    )
+    .optional(),
   feedback: z.string().trim().max(2000).optional(),
 });
 
-// ─── Teacher actions ──────────────────────────────────────────────────────────
+function isPastDate(value: string): boolean {
+  return new Date(value).getTime() <= Date.now();
+}
 
 export async function createHomework(input: unknown) {
+  await requireTeacher();
+
   const validated = createSchema.safeParse(input);
   if (!validated.success) return { error: "Invalid homework data" };
 
   const { sessionId, courseId, title, description, dueDate } = validated.data;
 
-  // Verify teacher owns the course
+  if (isPastDate(dueDate)) {
+    return { error: "Homework due date must be in the future" };
+  }
+
   await requireCourseOwnership(courseId);
 
-  // Verify session belongs to this course
-  const session = await db.classSession.findFirst({
-    where: { id: sessionId, courseId },
-  });
-  if (!session) return { error: "Session not found in this course" };
+  if (sessionId) {
+    const classSession = await db.classSession.findFirst({
+      where: { id: sessionId, courseId },
+      select: { id: true },
+    });
+
+    if (!classSession) {
+      return { error: "Session not found in this course" };
+    }
+  }
 
   const homework = await db.homework.create({
-    data: { sessionId, courseId, title, description, dueDate: new Date(dueDate) },
+    data: {
+      sessionId: sessionId || null,
+      courseId,
+      title,
+      description,
+      dueDate: new Date(dueDate),
+    },
   });
 
   revalidatePath(`/teacher/courses/${courseId}`);
+  revalidatePath("/teacher/assignments");
   revalidatePath(`/student/courses/${courseId}`);
 
   return { success: true, homeworkId: homework.id };
 }
 
 export async function updateHomework(homeworkId: string, input: unknown) {
+  await requireTeacher();
+
   const validated = updateSchema.safeParse(input);
   if (!validated.success) return { error: "Invalid homework data" };
+
+  if (isPastDate(validated.data.dueDate)) {
+    return { error: "Homework due date must be in the future" };
+  }
 
   const homework = await db.homework.findUnique({
     where: { id: homeworkId },
@@ -74,12 +106,15 @@ export async function updateHomework(homeworkId: string, input: unknown) {
   });
 
   revalidatePath(`/teacher/courses/${homework.courseId}`);
+  revalidatePath("/teacher/assignments");
   revalidatePath(`/student/courses/${homework.courseId}`);
 
   return { success: true };
 }
 
 export async function deleteHomework(homeworkId: string) {
+  await requireTeacher();
+
   const homework = await db.homework.findUnique({
     where: { id: homeworkId },
     select: { courseId: true },
@@ -97,22 +132,48 @@ export async function deleteHomework(homeworkId: string) {
   });
 
   revalidatePath(`/teacher/courses/${homework.courseId}`);
+  revalidatePath("/teacher/assignments");
   revalidatePath(`/student/courses/${homework.courseId}`);
 
   return { success: true };
 }
 
 export async function gradeSubmission(submissionId: string, input: unknown) {
+  await requireTeacher();
+
   const validated = gradeSchema.safeParse(input);
   if (!validated.success) return { error: "Invalid grade data" };
 
   const submission = await db.homeworkSubmission.findUnique({
     where: { id: submissionId },
-    include: { homework: { select: { courseId: true, sessionId: true } } },
+    include: {
+      homework: { select: { courseId: true, sessionId: true } },
+    },
   });
   if (!submission) return { error: "Submission not found" };
 
   await requireCourseOwnership(submission.homework.courseId);
+
+  const enrollment = await db.enrollment.findFirst({
+    where: {
+      studentId: submission.studentId,
+      courseId: submission.homework.courseId,
+      status: { in: ["ACTIVE", "COMPLETED"] },
+      OR: [
+        { status: "COMPLETED" },
+        { expiresAt: null },
+        { expiresAt: { gte: new Date() } },
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (!enrollment) {
+    return {
+      error:
+        "Cannot grade a submission from a student who is not enrolled in this course",
+    };
+  }
 
   await db.homeworkSubmission.update({
     where: { id: submissionId },
@@ -123,8 +184,11 @@ export async function gradeSubmission(submissionId: string, input: unknown) {
   });
 
   revalidatePath(`/teacher/courses/${submission.homework.courseId}`);
+  revalidatePath("/teacher/assignments");
   revalidatePath(`/student/courses/${submission.homework.courseId}`);
-  revalidatePath(`/student/sessions/${submission.homework.sessionId}`);
+  if (submission.homework.sessionId) {
+    revalidatePath(`/student/sessions/${submission.homework.sessionId}`);
+  }
 
   return { success: true };
 }

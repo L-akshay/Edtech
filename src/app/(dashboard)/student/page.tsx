@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  ClipboardCheck,
   FileText,
   Video,
 } from "lucide-react";
@@ -10,9 +11,13 @@ import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth-helpers";
 import { formatInTimezone, minutesUntil } from "@/lib/datetime";
 import { StatsCard } from "@/components/dashboard/StatsCard";
+import { EmptyState } from "@/components/dashboard/EmptyState";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardSection } from "@/components/ui/DashboardSection";
+import { PremiumCard } from "@/components/ui/PremiumCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
@@ -22,6 +27,11 @@ function canJoinClass(status: string, start: Date, end: Date): boolean {
   if (status === "LIVE") return true;
   if (status !== "SCHEDULED") return false;
   return end.getTime() >= Date.now() && minutesUntil(start) <= 15;
+}
+
+function percentage(value: number, total: number): number {
+  if (total === 0) return 0;
+  return Math.round((value / total) * 100);
 }
 
 export default async function StudentDashboardPage() {
@@ -39,12 +49,8 @@ export default async function StudentDashboardPage() {
       db.enrollment.findMany({
         where: {
           studentId,
-          status: { in: ["ACTIVE", "COMPLETED"] },
-          OR: [
-            { status: "COMPLETED" },
-            { expiresAt: null },
-            { expiresAt: { gte: now } },
-          ],
+          status: "ACTIVE",
+          OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
         },
         orderBy: { createdAt: "desc" },
         include: {
@@ -54,6 +60,15 @@ export default async function StudentDashboardPage() {
               title: true,
               teacher: {
                 select: { name: true },
+              },
+              sessions: {
+                select: {
+                  id: true,
+                  attendance: {
+                    where: { studentId },
+                    select: { id: true, status: true },
+                  },
+                },
               },
             },
           },
@@ -78,49 +93,85 @@ export default async function StudentDashboardPage() {
   const timezone = student?.timezone || "Asia/Kolkata";
   const courseIds = enrollments.map((enrollment) => enrollment.courseId);
 
-  const [upcomingClasses, totalNotesAvailable] = await Promise.all([
-    db.classSession.findMany({
-      where: {
-        courseId: { in: courseIds },
-        scheduledStart: { gte: now },
-        status: { in: ["SCHEDULED", "LIVE"] },
-      },
-      orderBy: { scheduledStart: "asc" },
-      take: 5,
-      include: {
-        course: {
-          select: {
-            title: true,
-            teacher: { select: { name: true } },
+  const [upcomingClasses, totalNotesAvailable, pendingHomework, recentNotes] =
+    await Promise.all([
+      db.classSession.findMany({
+        where: {
+          courseId: { in: courseIds },
+          scheduledStart: { gte: now },
+          status: { in: ["SCHEDULED", "LIVE"] },
+        },
+        orderBy: { scheduledStart: "asc" },
+        take: 5,
+        include: {
+          course: {
+            select: {
+              title: true,
+              teacher: { select: { name: true } },
+            },
           },
         },
-      },
-    }),
-    db.note.count({
-      where: {
-        OR: [
-          { visibility: "PUBLIC" },
-          { visibility: "COURSE", courseId: { in: courseIds } },
-          { visibility: "PRIVATE", authorId: studentId },
-        ],
-      },
-    }),
-  ]);
+      }),
+      db.note.count({
+        where: {
+          courseId: { in: courseIds },
+          visibility: { in: ["PUBLIC", "COURSE"] },
+        },
+      }),
+      db.homework.findMany({
+        where: {
+          courseId: { in: courseIds },
+          dueDate: { gte: now },
+          submissions: { none: { studentId } },
+        },
+        orderBy: { dueDate: "asc" },
+        take: 3,
+        include: {
+          course: { select: { title: true } },
+        },
+      }),
+      db.note.findMany({
+        where: {
+          courseId: { in: courseIds },
+          visibility: { in: ["PUBLIC", "COURSE"] },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+        include: {
+          course: { select: { title: true } },
+        },
+      }),
+    ]);
 
   const nextUpcomingSession = upcomingClasses[0];
+  const isNextClassToday =
+    nextUpcomingSession &&
+    formatInTimezone(nextUpcomingSession.scheduledStart, timezone, "yyyy-MM-dd") ===
+      formatInTimezone(now, timezone, "yyyy-MM-dd");
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Welcome, {session.user.name || "Student"}
-        </h1>
-        <p className="text-muted-foreground">
-          Your courses, class schedule, and shared notes in one place.
-        </p>
-      </div>
+      <PageHeader
+        title={`Welcome, ${session.user.name || "Student"}`}
+        description="Your classes, Quran study progress, homework, and shared resources in one calm place."
+        action={
+          nextUpcomingSession &&
+          canJoinClass(
+            nextUpcomingSession.status,
+            nextUpcomingSession.scheduledStart,
+            nextUpcomingSession.scheduledEnd
+          ) ? (
+            <Button asChild className="btn-dark">
+              <Link href={`/classroom/${nextUpcomingSession.id}`}>
+                <Video className="h-4 w-4" />
+                Join Class
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Active Enrollments"
           value={activeEnrollmentsCount}
@@ -130,11 +181,7 @@ export default async function StudentDashboardPage() {
           title="Next Class"
           value={
             nextUpcomingSession
-              ? formatInTimezone(
-                  nextUpcomingSession.scheduledStart,
-                  timezone,
-                  "MMM d"
-                )
+              ? formatInTimezone(nextUpcomingSession.scheduledStart, timezone, "MMM d")
               : "None"
           }
           description={
@@ -161,139 +208,217 @@ export default async function StudentDashboardPage() {
         />
       </div>
 
-      {nextUpcomingSession ? (
-        <Card>
-          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle>Next upcoming class</CardTitle>
-              <p className="text-sm text-muted-foreground">
+      <PremiumCard className="overflow-hidden p-0">
+        {nextUpcomingSession ? (
+          <div className="grid gap-0 lg:grid-cols-[1fr_0.42fr]">
+            <div className="p-6 sm:p-7">
+              <div className="mb-5 flex flex-wrap items-center gap-2">
+                <StatusBadge
+                  status={nextUpcomingSession.status === "LIVE" ? "live" : "scheduled"}
+                >
+                  {nextUpcomingSession.status === "LIVE"
+                    ? "LIVE"
+                    : isNextClassToday
+                      ? "TODAY'S CLASS"
+                      : "NEXT CLASS"}
+                </StatusBadge>
+                <span className="text-sm text-muted-foreground">
+                  {formatInTimezone(
+                    nextUpcomingSession.scheduledStart,
+                    timezone,
+                    "EEEE, MMMM d"
+                  )}
+                </span>
+              </div>
+              <h2 className="font-serif text-3xl font-bold text-primary">
+                {nextUpcomingSession.title}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
                 {nextUpcomingSession.course.title} with{" "}
                 {nextUpcomingSession.course.teacher.name}
               </p>
+              <p className="mt-5 rounded-2xl border border-border/80 bg-background/70 p-4 text-sm text-muted-foreground">
+                {formatInTimezone(
+                  nextUpcomingSession.scheduledStart,
+                  timezone,
+                  "h:mm a zzz"
+                )}{" "}
+                to{" "}
+                {formatInTimezone(
+                  nextUpcomingSession.scheduledEnd,
+                  timezone,
+                  "h:mm a zzz"
+                )}
+              </p>
             </div>
-            {canJoinClass(
-              nextUpcomingSession.status,
-              nextUpcomingSession.scheduledStart,
-              nextUpcomingSession.scheduledEnd
-            ) ? (
-              <Button asChild className="btn-dark">
-                <Link href={`/classroom/${nextUpcomingSession.id}`}>
-                  <Video className="mr-2 h-4 w-4" /> Enter Classroom
-                </Link>
-              </Button>
-            ) : (
-              <Button disabled variant="outline">
-                Scheduled
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
-              {formatInTimezone(
+            <div className="flex flex-col justify-center gap-3 border-t border-border/80 bg-primary p-6 text-primary-foreground lg:border-l lg:border-t-0">
+              {canJoinClass(
+                nextUpcomingSession.status,
                 nextUpcomingSession.scheduledStart,
-                timezone,
-                "EEEE, MMMM d, yyyy 'at' h:mm a zzz"
+                nextUpcomingSession.scheduledEnd
+              ) ? (
+                <Button asChild className="btn-accent w-full">
+                  <Link href={`/classroom/${nextUpcomingSession.id}`}>
+                    <Video className="h-4 w-4" />
+                    Enter Classroom
+                  </Link>
+                </Button>
+              ) : (
+                <Button disabled variant="secondary" className="w-full">
+                  Scheduled
+                </Button>
               )}
+              <Button asChild variant="outline" className="w-full bg-white/10 text-white">
+                <Link href="/student/schedule">View Schedule</Link>
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-      ) : null}
+          </div>
+        ) : (
+          <EmptyState
+            icon={<CalendarDays className="h-6 w-6" />}
+            title="No upcoming classes"
+            description="Your next scheduled Quran class will appear here once your teacher adds it."
+            action={
+              <Button asChild variant="outline">
+                <Link href="/student/schedule">Open schedule</Link>
+              </Button>
+            }
+          />
+        )}
+      </PremiumCard>
 
-      <div className="grid gap-4 lg:grid-cols-7">
-        <Card className="lg:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>My courses</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
+      <div className="grid gap-5 lg:grid-cols-7">
+        <DashboardSection
+          title="My Courses"
+          description="See where you are making progress."
+          className="lg:col-span-3"
+          action={
+            <Button variant="outline" size="sm" asChild>
               <Link href="/student/courses">View all</Link>
             </Button>
-          </CardHeader>
-          <CardContent>
+          }
+        >
+          <PremiumCard className="p-0">
             {enrollments.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                You're not enrolled in any courses yet. Contact us to get
-                started.
-              </p>
+              <EmptyState
+                icon={<BookOpen className="h-6 w-6" />}
+                title="No courses yet"
+                description="Contact QuranLearn to get enrolled in your first course."
+                action={
+                  <Button asChild variant="outline">
+                    <Link href="/contact">Contact us</Link>
+                  </Button>
+                }
+              />
             ) : (
-              <div className="space-y-4">
-                {enrollments.map((enrollment) => (
-                  <div
-                    key={enrollment.id}
-                    className="flex flex-col gap-3 border-b pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="font-medium">{enrollment.course.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {enrollment.course.teacher.name}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary">
-                        {formatLabel(enrollment.status)}
-                      </Badge>
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`/student/courses/${enrollment.course.id}`}>
-                          Open
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              <div className="divide-y divide-border/70">
+                {enrollments.slice(0, 4).map((enrollment) => {
+                  const totalSessions = enrollment.course.sessions.length;
+                  const attendedSessions = enrollment.course.sessions.filter(
+                    (classSession) =>
+                      classSession.attendance.some((record) =>
+                        ["PRESENT", "LATE"].includes(record.status)
+                      )
+                  ).length;
+                  const progress = percentage(attendedSessions, totalSessions);
 
-        <Card className="lg:col-span-4">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Upcoming classes</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/student/schedule">View schedule</Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            {upcomingClasses.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                No upcoming classes scheduled.
-              </p>
-            ) : (
-              <div className="space-y-4">
-                {upcomingClasses.map((classSession) => (
-                  <div
-                    key={classSession.id}
-                    className="flex flex-col gap-3 border-b pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div>
-                      <p className="font-medium">{classSession.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {classSession.course.title} -{" "}
-                        {formatInTimezone(
-                          classSession.scheduledStart,
-                          timezone,
-                          "MMM d, h:mm a zzz"
-                        )}
-                      </p>
+                  return (
+                    <div key={enrollment.id} className="p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-primary">
+                            {enrollment.course.title}
+                          </p>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {enrollment.course.teacher.name}
+                          </p>
+                        </div>
+                        <Badge variant="secondary">
+                          {formatLabel(enrollment.status)}
+                        </Badge>
+                      </div>
+                      <div className="mt-4">
+                        <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
+                          <span>Course progress</span>
+                          <span>{progress}%</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-accent"
+                            style={{ width: `${progress}%` }}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    {canJoinClass(
-                      classSession.status,
-                      classSession.scheduledStart,
-                      classSession.scheduledEnd
-                    ) ? (
-                      <Button asChild size="sm" className="btn-dark">
-                        <Link href={`/classroom/${classSession.id}`}>
-                          <Video className="mr-2 h-4 w-4" /> Enter Classroom
-                        </Link>
-                      </Button>
-                    ) : (
-                      <Button disabled size="sm" variant="outline">
-                        Scheduled
-                      </Button>
-                    )}
+                  );
+                })}
+              </div>
+            )}
+          </PremiumCard>
+        </DashboardSection>
+
+        <DashboardSection
+          title="Assignments Due"
+          description="Assignments waiting for your next practice session."
+          className="lg:col-span-2"
+        >
+          <PremiumCard className="p-0">
+            {pendingHomework.length === 0 ? (
+              <EmptyState
+                icon={<ClipboardCheck className="h-6 w-6" />}
+                title="No homework due"
+                description="You are caught up. New assignments will appear here."
+              />
+            ) : (
+              <div className="divide-y divide-border/70">
+                {pendingHomework.map((homework) => (
+                  <div key={homework.id} className="p-5">
+                    <p className="font-semibold text-primary">{homework.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {homework.course.title}
+                    </p>
+                    <StatusBadge status="pending" className="mt-3">
+                      Due{" "}
+                      {formatInTimezone(homework.dueDate, timezone, "MMM d")}
+                    </StatusBadge>
                   </div>
                 ))}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </PremiumCard>
+        </DashboardSection>
+
+        <DashboardSection
+          title="Notes & Resources"
+          description="Recent resources from your teachers."
+          className="lg:col-span-2"
+          action={
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/student/notes">Open</Link>
+            </Button>
+          }
+        >
+          <PremiumCard className="p-0">
+            {recentNotes.length === 0 ? (
+              <EmptyState
+                icon={<FileText className="h-6 w-6" />}
+                title="No notes uploaded"
+                description="Teacher notes and resources will appear after class."
+              />
+            ) : (
+              <div className="divide-y divide-border/70">
+                {recentNotes.map((note) => (
+                  <div key={note.id} className="p-5">
+                    <p className="font-semibold text-primary">{note.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {note.course?.title || "General resource"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </PremiumCard>
+        </DashboardSection>
       </div>
     </div>
   );

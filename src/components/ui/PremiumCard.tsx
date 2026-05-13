@@ -15,8 +15,8 @@ export function PremiumCard({
   return (
     <div
       className={cn(
-        "bg-card rounded-2xl md:rounded-3xl p-6 md:p-8 border border-border shadow-sm transition-all duration-300",
-        hoverEffect && "hover:shadow-xl hover:border-accent/40 hover:-translate-y-1",
+        "premium-surface rounded-2xl p-5 md:p-7 transition-all duration-300",
+        hoverEffect && "hover:-translate-y-1 hover:border-accent/50 hover:shadow-xl hover:shadow-primary/10",
         className
       )}
       {...props}

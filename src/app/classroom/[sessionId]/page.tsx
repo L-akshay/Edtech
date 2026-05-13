@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Ban, CheckCircle2 } from "lucide-react";
 import { ClassroomClient } from "@/components/classroom/ClassroomClient";
 import { WaitingRoom } from "@/components/classroom/WaitingRoom";
 import { PremiumCard } from "@/components/ui/PremiumCard";
@@ -27,7 +28,11 @@ export default async function ClassroomPage({
         include: {
           teacher: { select: { id: true, name: true } },
           enrollments: {
-            where: { studentId: userId, status: "ACTIVE" },
+            where: {
+              studentId: userId,
+              status: "ACTIVE",
+              OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+            },
           },
         },
       },
@@ -55,6 +60,9 @@ export default async function ClassroomPage({
     return (
       <ScreenShell>
         <PremiumCard className="max-w-lg mx-auto text-center space-y-4 py-12">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <Ban className="h-6 w-6" />
+          </div>
           <h1 className="text-2xl font-bold text-foreground">Class Cancelled</h1>
           <p className="text-muted-foreground">
             This session has been cancelled. Please contact your teacher for
@@ -72,6 +80,9 @@ export default async function ClassroomPage({
     return (
       <ScreenShell>
         <PremiumCard className="max-w-lg mx-auto text-center space-y-4 py-12">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+            <CheckCircle2 className="h-6 w-6" />
+          </div>
           <h1 className="text-2xl font-bold text-foreground">Class Ended</h1>
           <p className="text-muted-foreground">
             This session has ended. Check your schedule for upcoming classes.
@@ -84,22 +95,69 @@ export default async function ClassroomPage({
     );
   }
 
-  if (!isTeacher && !isAdmin && classSession.status === "SCHEDULED") {
-    const minsUntil = minutesUntil(classSession.scheduledStart);
+  if (classSession.status === "SCHEDULED") {
+    // Teachers/admins: allow through to the classroom to start the class
+    if (isTeacher || isAdmin) {
+      const roleLabel = isTeacher ? "Teacher" : "Admin";
+      return (
+        <ClassroomClient
+          sessionId={classSession.id}
+          sessionTitle={classSession.title}
+          sessionStatus={classSession.status}
+          courseTitle={classSession.course.title}
+          teacherName={classSession.course.teacher.name}
+          scheduledStart={classSession.scheduledStart.toISOString()}
+          scheduledEnd={classSession.scheduledEnd.toISOString()}
+          startedAt={classSession.startedAt?.toISOString() ?? null}
+          jitsiRoom={classSession.jitsiRoom}
+          userName={authSession.user.name ?? "Guest"}
+          userEmail={authSession.user.email ?? ""}
+          roleLabel={roleLabel}
+          isTeacher={true}
+          dashboardHref={dashboardHref}
+        />
+      );
+    }
 
-    if (minsUntil > JOIN_WINDOW_MINUTES) {
+    // Student: check if window has passed
+    if (classSession.scheduledEnd.getTime() < Date.now()) {
       return (
         <ScreenShell>
-          <WaitingRoom
-            sessionTitle={classSession.title}
-            courseTitle={classSession.course.title}
-            teacherName={classSession.course.teacher.name}
-            scheduledStart={classSession.scheduledStart.toISOString()}
-            dashboardHref={dashboardHref}
-          />
+          <PremiumCard className="max-w-lg mx-auto text-center space-y-4 py-12">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground">
+              Class Window Closed
+            </h1>
+            <p className="text-muted-foreground">
+              This scheduled class is no longer available to join. Please check
+              your schedule for the next session.
+            </p>
+            <Button asChild className="btn-dark mt-2">
+              <Link href={dashboardHref}>Back to Dashboard</Link>
+            </Button>
+          </PremiumCard>
         </ScreenShell>
       );
     }
+
+    const minsUntil = minutesUntil(classSession.scheduledStart);
+    const waitingMode =
+      minsUntil > JOIN_WINDOW_MINUTES ? "early" : "awaiting-teacher";
+
+    return (
+      <ScreenShell>
+        <WaitingRoom
+          sessionTitle={classSession.title}
+          courseTitle={classSession.course.title}
+          teacherName={classSession.course.teacher.name}
+          scheduledStart={classSession.scheduledStart.toISOString()}
+          dashboardHref={dashboardHref}
+          mode={waitingMode}
+        />
+      </ScreenShell>
+    );
   }
 
   const roleLabel = isTeacher ? "Teacher" : isAdmin ? "Admin" : "Student";
@@ -126,7 +184,7 @@ export default async function ClassroomPage({
 
 function ScreenShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="islamic-pattern flex min-h-screen items-center justify-center p-6">
       {children}
     </div>
   );

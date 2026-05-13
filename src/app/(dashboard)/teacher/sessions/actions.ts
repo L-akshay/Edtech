@@ -64,6 +64,24 @@ export async function scheduleSession(input: unknown) {
       });
     }
 
+    const overlappingSession = await db.classSession.findFirst({
+      where: {
+        courseId,
+        status: { in: ["SCHEDULED", "LIVE"] },
+        OR: sessionsToCreate.map((session) => ({
+          scheduledStart: { lt: session.scheduledEnd },
+          scheduledEnd: { gt: session.scheduledStart },
+        })),
+      },
+      select: { title: true, scheduledStart: true },
+    });
+
+    if (overlappingSession) {
+      return {
+        error: `This overlaps with "${overlappingSession.title}" already scheduled for ${overlappingSession.scheduledStart.toLocaleString()}.`,
+      };
+    }
+
     await db.classSession.createMany({
       data: sessionsToCreate,
     });

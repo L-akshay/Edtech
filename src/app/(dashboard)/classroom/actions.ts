@@ -10,6 +10,8 @@ import {
   getTentativeAttendanceStatus,
 } from "@/lib/attendance";
 
+const START_WINDOW_MINUTES = 15;
+
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 // ─── Session Lifecycle ───────────────────────────────────────────────────────
@@ -42,6 +44,19 @@ export async function startSession(sessionId: string) {
 
   if (classSession.status !== "SCHEDULED") {
     return { error: `Cannot start a session with status: ${classSession.status}` };
+  }
+
+  const earliestStart = new Date(
+    classSession.scheduledStart.getTime() - START_WINDOW_MINUTES * 60 * 1000
+  );
+  const now = new Date();
+  if (now < earliestStart) {
+    return {
+      error: `Classes can be started ${START_WINDOW_MINUTES} minutes before the scheduled time.`,
+    };
+  }
+  if (now > classSession.scheduledEnd) {
+    return { error: "This session window has passed. Please schedule a new session." };
   }
 
   const ip = await getRequestIp().catch(() => "unknown");
@@ -208,10 +223,30 @@ export async function recordJoin(sessionId: string) {
 
   const classSession = await db.classSession.findUnique({
     where: { id: sessionId },
-    select: { status: true },
+    select: {
+      status: true,
+      course: {
+        select: {
+          enrollments: {
+            where: {
+              studentId: userId,
+              status: "ACTIVE",
+              OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+            },
+            select: { id: true },
+          },
+        },
+      },
+    },
   });
 
   if (!classSession) return { error: "Session not found" };
+  if (classSession.status !== "LIVE") {
+    return { error: "Attendance is only recorded after the teacher starts class." };
+  }
+  if (classSession.course.enrollments.length === 0) {
+    return { error: "You are not enrolled in this live class." };
+  }
 
   const now = new Date();
 

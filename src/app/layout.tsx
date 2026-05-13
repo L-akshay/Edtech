@@ -22,7 +22,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "Learn Quran Online - Learn Quran from Expert Tutors",
+  title: "QuranLearn - Live Quran Learning Platform",
   description:
     "Learn Quran online with certified tutors. Tajweed, Quran reading, and memorization courses for all ages. Start your free trial today.",
   icons: {

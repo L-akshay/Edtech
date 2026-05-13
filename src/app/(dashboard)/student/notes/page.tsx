@@ -1,4 +1,5 @@
-import { FileText } from "lucide-react";
+import Link from "next/link";
+import { FileText, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth-helpers";
 import { formatInTimezone } from "@/lib/datetime";
@@ -7,6 +8,8 @@ import { getSafeUrl } from "@/lib/url-validation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { EmptyState } from "@/components/dashboard/EmptyState";
 
 function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
@@ -32,12 +35,8 @@ export default async function StudentNotesPage({
     db.enrollment.findMany({
       where: {
         studentId,
-        status: { in: ["ACTIVE", "COMPLETED"] },
-        OR: [
-          { status: "COMPLETED" },
-          { expiresAt: null },
-          { expiresAt: { gte: now } },
-        ],
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
       },
       orderBy: { createdAt: "desc" },
       include: {
@@ -59,12 +58,11 @@ export default async function StudentNotesPage({
 
   const notes = await db.note.findMany({
     where: {
-      ...(selectedCourseId === "all" ? {} : { courseId: selectedCourseId }),
-      OR: [
-        { visibility: "PUBLIC" },
-        { visibility: "COURSE", courseId: { in: enrolledCourseIds } },
-        { visibility: "PRIVATE", authorId: studentId },
-      ],
+      courseId:
+        selectedCourseId === "all"
+          ? { in: enrolledCourseIds }
+          : selectedCourseId,
+      visibility: { in: ["PUBLIC", "COURSE"] },
     },
     orderBy: { createdAt: "desc" },
     include: {
@@ -85,17 +83,32 @@ export default async function StudentNotesPage({
     },
   });
 
+  const smartNotes = await db.smartNote.findMany({
+    where: {
+      courseId:
+        selectedCourseId === "all"
+          ? { in: enrolledCourseIds }
+          : selectedCourseId,
+      status: "PUBLISHED",
+    },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      course: { select: { id: true, title: true } },
+      session: { select: { title: true } },
+    },
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Notes</h1>
-          <p className="text-muted-foreground">
-            Shared lesson notes and public course resources.
-          </p>
-        </div>
+      <PageHeader
+        title="Notes"
+        description="Shared lesson notes and public course resources."
+      />
 
-        <form className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="premium-surface rounded-2xl p-4">
+        <form className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
           <label
             htmlFor="courseId"
             className="text-sm font-medium text-muted-foreground"
@@ -121,25 +134,64 @@ export default async function StudentNotesPage({
         </form>
       </div>
 
+      {smartNotes.length > 0 && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-primary">
+              Smart Notes
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              AI-assisted revision notes reviewed and published by your teacher.
+            </p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {smartNotes.map((note) => (
+              <Card key={note.id} className="hover-lift border-primary/10">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <CardTitle>{note.title}</CardTitle>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {note.course.title}
+                        {note.session ? ` - ${note.session.title}` : ""}
+                      </p>
+                    </div>
+                    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50">
+                      Reviewed
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    Smart Notes - Reviewed by Teacher. Open the course to study
+                    the summary, flashcards, quiz, and revision sheet.
+                  </p>
+                  <Button asChild size="sm">
+                    <Link href={`/student/courses/${note.course.id}?tab=smart-notes`}>
+                      <Sparkles className="h-4 w-4" />
+                      Study Smart Notes
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
       {notes.length === 0 ? (
-        <Card>
-          <CardContent className="flex min-h-[240px] flex-col items-center justify-center gap-4 text-center">
-            <FileText className="h-10 w-10 text-muted-foreground" />
-            <div>
-              <p className="font-medium">No notes available yet.</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Notes shared by your teacher will appear here.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<FileText className="h-6 w-6" />}
+          title="No notes available yet"
+          description="Notes shared by your teacher will appear here after class."
+        />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {notes.map((note) => {
             const safeFileUrl = getSafeUrl(note.fileUrl);
 
             return (
-            <Card key={note.id}>
+            <Card key={note.id} className="hover-lift">
               <CardHeader className="space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <div>

@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { requireCourseOwnership, requireFreshUser } from "@/lib/auth-helpers";
+import { requireCourseOwnership, requireTeacher } from "@/lib/auth-helpers";
 import { isValidSafeUrl, normalizeOptionalSafeUrl } from "@/lib/url-validation";
 
 const safeUrlSchema = z
@@ -16,19 +16,39 @@ const safeUrlSchema = z
     message: "Attachment URL must be a safe https link.",
   });
 
-const createSchema = z.object({
+const noteBaseSchema = z.object({
   courseId: z.string().min(1),
   sessionId: z.string().optional(),
   title: z.string().min(3).max(200),
-  content: z.string().min(1).max(20000),
+  content: z.string().trim().max(20000).optional().default(""),
   fileUrl: safeUrlSchema,
   visibility: z.enum(["PRIVATE", "COURSE", "PUBLIC"]),
 });
 
-const updateSchema = createSchema.omit({ courseId: true, sessionId: true });
+const createSchema = noteBaseSchema.superRefine((value, ctx) => {
+  if (!value.content && !value.fileUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["content"],
+      message: "Add note content or a resource link.",
+    });
+  }
+});
+
+const updateSchema = noteBaseSchema
+  .omit({ courseId: true, sessionId: true })
+  .superRefine((value, ctx) => {
+    if (!value.content && !value.fileUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["content"],
+        message: "Add note content or a resource link.",
+      });
+    }
+  });
 
 export async function createNote(input: unknown) {
-  const session = await requireFreshUser();
+  const session = await requireTeacher();
   const authorId = session.user.id;
 
   const validated = createSchema.safeParse(input);
@@ -61,6 +81,7 @@ export async function createNote(input: unknown) {
   });
 
   revalidatePath(`/teacher/courses/${courseId}`);
+  revalidatePath("/teacher/notes");
   revalidatePath(`/student/courses/${courseId}`);
   revalidatePath("/student/notes");
 
@@ -68,7 +89,7 @@ export async function createNote(input: unknown) {
 }
 
 export async function updateNote(noteId: string, input: unknown) {
-  const session = await requireFreshUser();
+  const session = await requireTeacher();
   const userId = session.user.id;
 
   const validated = updateSchema.safeParse(input);
@@ -81,6 +102,9 @@ export async function updateNote(noteId: string, input: unknown) {
 
   if (!note) return { error: "Note not found" };
   if (note.authorId !== userId) return { error: "You can only edit your own notes" };
+  if (!note.courseId) return { error: "This note is not linked to a course" };
+
+  await requireCourseOwnership(note.courseId);
 
   await db.note.update({
     where: { id: noteId },
@@ -93,6 +117,7 @@ export async function updateNote(noteId: string, input: unknown) {
   });
 
   revalidatePath(`/teacher/courses/${note.courseId}`);
+  revalidatePath("/teacher/notes");
   revalidatePath(`/student/courses/${note.courseId}`);
   revalidatePath("/student/notes");
 
@@ -100,9 +125,8 @@ export async function updateNote(noteId: string, input: unknown) {
 }
 
 export async function deleteNote(noteId: string) {
-  const session = await requireFreshUser();
+  const session = await requireTeacher();
   const userId = session.user.id;
-  const role = session.user.role;
 
   const note = await db.note.findUnique({
     where: { id: noteId },
@@ -111,14 +135,15 @@ export async function deleteNote(noteId: string) {
 
   if (!note) return { error: "Note not found" };
 
-  const isOwner = note.authorId === userId;
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  if (note.authorId !== userId) return { error: "You can only delete your own notes" };
+  if (!note.courseId) return { error: "This note is not linked to a course" };
 
-  if (!isOwner && !isAdmin) return { error: "You can only delete your own notes" };
+  await requireCourseOwnership(note.courseId);
 
   await db.note.delete({ where: { id: noteId } });
 
   revalidatePath(`/teacher/courses/${note.courseId}`);
+  revalidatePath("/teacher/notes");
   revalidatePath(`/student/courses/${note.courseId}`);
   revalidatePath("/student/notes");
 

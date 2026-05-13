@@ -14,7 +14,7 @@ export function AppBackground({
 }: AppBackgroundProps) {
   return (
     <div
-      className={cn("min-h-screen bg-background relative overflow-hidden", className)}
+      className={cn("min-h-screen bg-background relative overflow-x-hidden", className)}
       {...props}
     >
       {/* Geometric Pattern Overlay */}

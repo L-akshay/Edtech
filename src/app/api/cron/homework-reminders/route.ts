@@ -35,7 +35,10 @@ export async function GET(request: Request) {
       course: {
         include: {
           enrollments: {
-            where: { status: "ACTIVE" },
+            where: {
+              status: "ACTIVE",
+              OR: [{ expiresAt: null }, { expiresAt: { gte: new Date() } }],
+            },
             include: { student: { select: { id: true, name: true, email: true } } },
           },
         },
@@ -56,6 +59,7 @@ export async function GET(request: Request) {
 
       const dueDate = formatEmailDate(homework.dueDate);
       const submitUrl = `${env.NEXT_PUBLIC_APP_URL}/student/courses/${homework.courseId}?tab=homework`;
+      const sessionLabel = homework.session?.title ?? "Course-level assignment";
 
       const ok = await sendNotification({
         userId: student.id,
@@ -69,7 +73,7 @@ export async function GET(request: Request) {
             <p>Your homework <strong>${homework.title}</strong> is due in about 24 hours.</p>
             <table style="margin: 16px 0;">
               <tr><td style="padding: 4px 8px; font-weight: bold;">Course:</td><td>${homework.course.title}</td></tr>
-              <tr><td style="padding: 4px 8px; font-weight: bold;">Session:</td><td>${homework.session.title}</td></tr>
+              <tr><td style="padding: 4px 8px; font-weight: bold;">Scope:</td><td>${sessionLabel}</td></tr>
               <tr><td style="padding: 4px 8px; font-weight: bold;">Due:</td><td>${dueDate}</td></tr>
             </table>
             <a href="${submitUrl}" style="display: inline-block; background: #1a5c3a; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">
@@ -78,7 +82,7 @@ export async function GET(request: Request) {
             <p style="margin-top: 16px; color: #666; font-size: 12px;">QuranLearn</p>
           </div>
         `,
-        text: `Hi ${student.name},\n\nYour homework "${homework.title}" is due in about 24 hours.\n\nCourse: ${homework.course.title}\nSession: ${homework.session.title}\nDue: ${dueDate}\n\nSubmit here: ${submitUrl}`,
+        text: `Hi ${student.name},\n\nYour homework "${homework.title}" is due in about 24 hours.\n\nCourse: ${homework.course.title}\nScope: ${sessionLabel}\nDue: ${dueDate}\n\nSubmit here: ${submitUrl}`,
       });
 
       if (ok) sent++;
